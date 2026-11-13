@@ -7,6 +7,7 @@
 #include <time.h>
 #include <sys/time.h>
 #include "a_test.h"
+#include "ui.h"
 
 #define DISP_BUF_SIZE (8 * 1024 * 1024)
 
@@ -53,9 +54,12 @@ int main(void)
 
     /*Create a Demo*/
     //lv_demo_widgets();
-    a_example();
-    a_example2();
-    a_example3();
+    // a_example();
+    // a_example2();
+    // a_example3();
+    ui_init();
+    //img_show();
+
     /*Handle LitlevGL tasks (tickless mode)*/
     while(1) {
         lv_timer_handler();

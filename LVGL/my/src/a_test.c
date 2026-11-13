@@ -3,6 +3,28 @@
 #include "lvgl/demos/lv_demos.h"
 #include "lv_drivers/display/fbdev.h"
 #include "lv_drivers/indev/evdev.h"
+
+
+void img_show(void)
+{
+    lv_obj_t *img=lv_img_create(lv_scr_act());
+    lv_img_set_src(img, "A:img/screenshot1.png");
+    lv_obj_set_pos(img, 500, 0);
+    // lv_obj_set_pos(img, 0, 0);
+    // lv_obj_set_size(img, 400, 300);
+
+    lv_obj_t *gif = lv_gif_create(lv_scr_act());
+    lv_gif_set_src(gif, "A:img/screenshot1.gif");
+    lv_obj_set_pos(gif, 0, 0);
+
+    LV_IMG_DECLARE(test_img);
+    lv_obj_t *img2 = lv_img_create(lv_scr_act());
+    lv_img_set_src(img2, &test_img);
+    lv_obj_set_pos(img2, 0, 280);
+
+
+}
+
 void a_example(void)
 {
 
@@ -74,6 +96,28 @@ static void event_handler(lv_event_t * e)
 static const char *btn_map[]={"1", "2", "3", "4", "5", "\n",
                                   "6", "7", "8", "9", "0", "\n",
                                   "Action1", "Action2", ""};
+
+static void test_event(lv_event_t *e){
+    lv_event_code_t code = lv_event_get_code(e);
+    lv_obj_t * btn = lv_event_get_target(e);
+    int * data = lv_event_get_user_data(e);
+    static uint8_t cnt = 0;
+    if(code == LV_EVENT_CLICKED)
+    {
+        cnt++;
+        if(cnt % 2 == 0)
+        {
+            lv_obj_set_style_bg_color(btn, lv_palette_main(LV_PALETTE_BLUE), 0);
+        }
+        else
+        {
+            lv_obj_set_style_bg_color(btn, lv_palette_main(LV_PALETTE_RED), 0);
+        }
+        printf("%d\n", *data) ;
+    }
+
+
+}
 void a_example3(void)
 {
     lv_obj_t * obj2;
@@ -133,18 +177,14 @@ void a_example3(void)
 
     // 复选框
     lv_obj_t * obj_cb = lv_obj_create(obj2);
-    lv_obj_set_pos(obj_cb, 350, 0);
+    lv_obj_set_pos(obj_cb, 250, 0);
     lv_obj_set_size(obj_cb, 150, 200);
     lv_obj_set_style_bg_color(obj_cb, lv_palette_main(LV_PALETTE_BLUE), 0);
     lv_obj_set_flex_flow(obj_cb, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(obj_cb, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER);
 
-
     lv_obj_t * cbb = lv_checkbox_create(obj_cb);
 
-
-
-   
     lv_obj_t * cb;
     cb = lv_checkbox_create(obj_cb);
     lv_checkbox_set_text(cb, "Apple");
@@ -166,6 +206,29 @@ void a_example3(void)
     //lv_obj_add_event_cb(cb, event_handler, LV_EVENT_ALL, NULL);
 
     lv_obj_update_layout(obj_cb);
+
+
+    lv_obj_t * obj_cb_center = lv_obj_create(obj2);
+    lv_obj_set_pos(obj_cb_center, 0, 205);
+    lv_obj_set_size(obj_cb_center, 400, 350);
+    lv_obj_set_style_bg_color(obj_cb_center, lv_palette_main(LV_PALETTE_BLUE), 0);
+    
+    static int arr[3]={11,22,33};
+
+    for(uint8_t i = 0; i < 3; i++){
+        lv_obj_t * ob=lv_obj_create(obj_cb_center);
+        lv_obj_set_pos(ob, 0, i*100);
+        lv_obj_set_size(ob, 100, 100);
+        lv_obj_set_style_bg_color(ob, lv_palette_main(LV_PALETTE_BLUE), 0);
+        
+        lv_obj_t * table = lv_label_create(ob);
+        lv_label_set_text_fmt(table, "%d", arr[i]);
+        //lv_obj_align_to(table, ob, LV_ALIGN_CENTER, 0, 0);//居中对齐
+        lv_obj_center(table);
+
+        lv_obj_add_event_cb(ob, test_event, LV_EVENT_CLICKED, &arr[i]);
+    }
+
 }
 
 
