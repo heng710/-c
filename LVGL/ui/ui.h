@@ -33,7 +33,6 @@ extern lv_obj_t * ui_Dropdown1;
 extern lv_obj_t * ui_Keyboard2;
 void ui_event_TextArea2(lv_event_t * e);
 extern lv_obj_t * ui_TextArea2;
-extern lv_obj_t * ui_Image1;
 extern lv_obj_t * ui_txtmove;
 void ui_event_btnswitch(lv_event_t * e);
 extern lv_obj_t * ui_btnswitch;
@@ -41,6 +40,7 @@ void ui_event_btnswitch2(lv_event_t * e);
 extern lv_obj_t * ui_btnswitch2;
 void ui_event_Switch2(lv_event_t * e);
 extern lv_obj_t * ui_Switch2;
+extern lv_obj_t * ui_Label2;
 // SCREEN: ui_Screen2
 void ui_Screen2_screen_init(void);
 extern lv_obj_t * ui_Screen2;
@@ -49,10 +49,10 @@ extern lv_obj_t * ui_Switch3;
 extern lv_obj_t * ui____initial_actions0;
 
 
-LV_IMG_DECLARE(ui_img_screenshot1_png);    // assets/screenshot1.png
 
 
 
+LV_FONT_DECLARE(ui_font_Font1);
 
 
 

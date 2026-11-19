@@ -21,6 +21,7 @@ CSRCS +=$(wildcard $(LVGL_DIR)/my/src/*.c)
 # CSRCS +=$(LVGL_DIR)/my/src/test_img.c
 CSRCS +=$(wildcard $(LVGL_DIR)/ui/*.c)
 CSRCS +=$(wildcard $(LVGL_DIR)/ui/screens/*.c)
+CSRCS +=$(wildcard $(LVGL_DIR)/ui/fonts/*.c)
 CSRCS +=$(wildcard $(LVGL_DIR)/ui/images/*.c)
 
 

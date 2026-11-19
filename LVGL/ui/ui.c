@@ -27,7 +27,6 @@ lv_obj_t * ui_Dropdown1;
 lv_obj_t * ui_Keyboard2;
 void ui_event_TextArea2(lv_event_t * e);
 lv_obj_t * ui_TextArea2;
-lv_obj_t * ui_Image1;
 lv_obj_t * ui_txtmove;
 void ui_event_btnswitch(lv_event_t * e);
 lv_obj_t * ui_btnswitch;
@@ -35,6 +34,7 @@ void ui_event_btnswitch2(lv_event_t * e);
 lv_obj_t * ui_btnswitch2;
 void ui_event_Switch2(lv_event_t * e);
 lv_obj_t * ui_Switch2;
+lv_obj_t * ui_Label2;
 
 
 // SCREEN: ui_Screen2
@@ -43,7 +43,6 @@ lv_obj_t * ui_Screen2;
 void ui_event_Switch3(lv_event_t * e);
 lv_obj_t * ui_Switch3;
 lv_obj_t * ui____initial_actions0;
-const lv_img_dsc_t * ui_imgset_screenshot[1] = {&ui_img_screenshot1_png};
 
 ///////////////////// TEST LVGL SETTINGS ////////////////////
 #if LV_COLOR_DEPTH != 32
@@ -89,7 +88,7 @@ void anhou_Animation(lv_obj_t * TargetObject, int delay)
     lv_anim_set_values(&PropertyAnimation_0, -110, -550);
     lv_anim_set_path_cb(&PropertyAnimation_0, lv_anim_path_linear);
     lv_anim_set_delay(&PropertyAnimation_0, delay + 0);
-   // lv_anim_set_deleted_cb(&PropertyAnimation_0, _ui_anim_callback_free_user_data);
+    //lv_anim_set_deleted_cb(&PropertyAnimation_0, _ui_anim_callback_free_user_data);
     lv_anim_set_playback_time(&PropertyAnimation_0, 0);
     lv_anim_set_playback_delay(&PropertyAnimation_0, 0);
     lv_anim_set_repeat_count(&PropertyAnimation_0, 0);

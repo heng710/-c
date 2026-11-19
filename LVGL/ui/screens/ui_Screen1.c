@@ -84,8 +84,8 @@ void ui_Screen1_screen_init(void)
     lv_roller_set_selected(ui_Roller4, 5, LV_ANIM_OFF);
     lv_obj_set_width(ui_Roller4, 150);
     lv_obj_set_height(ui_Roller4, 150);
-    lv_obj_set_x(ui_Roller4, -81);
-    lv_obj_set_y(ui_Roller4, -110);
+    lv_obj_set_x(ui_Roller4, 433);
+    lv_obj_set_y(ui_Roller4, -221);
     lv_obj_set_align(ui_Roller4, LV_ALIGN_CENTER);
     lv_obj_set_style_text_align(ui_Roller4, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_side(ui_Roller4, LV_BORDER_SIDE_BOTTOM, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -120,16 +120,6 @@ void ui_Screen1_screen_init(void)
 
 
 
-    ui_Image1 = lv_img_create(ui_Screen1);
-    lv_img_set_src(ui_Image1, &ui_img_screenshot1_png);
-    lv_obj_set_width(ui_Image1, LV_SIZE_CONTENT);   /// 480
-    lv_obj_set_height(ui_Image1, LV_SIZE_CONTENT);    /// 272
-    lv_obj_set_x(ui_Image1, -5);
-    lv_obj_set_y(ui_Image1, 5);
-    lv_obj_set_align(ui_Image1, LV_ALIGN_TOP_RIGHT);
-    lv_obj_add_flag(ui_Image1, LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
-    lv_obj_clear_flag(ui_Image1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
     ui_txtmove = lv_label_create(ui_Screen1);
     lv_obj_set_width(ui_txtmove, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_txtmove, LV_SIZE_CONTENT);    /// 1
@@ -163,6 +153,15 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_y(ui_Switch2, 68);
     lv_obj_set_align(ui_Switch2, LV_ALIGN_CENTER);
 
+
+    ui_Label2 = lv_label_create(ui_Screen1);
+    lv_obj_set_width(ui_Label2, 80);
+    lv_obj_set_height(ui_Label2, 74);
+    lv_obj_set_x(ui_Label2, -361);
+    lv_obj_set_y(ui_Label2, 93);
+    lv_obj_set_align(ui_Label2, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label2, "你好世界sdaadaf");
+    lv_obj_set_style_text_font(ui_Label2, &ui_font_Font1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_Button1, ui_event_Button1, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextArea2, ui_event_TextArea2, LV_EVENT_ALL, NULL);
