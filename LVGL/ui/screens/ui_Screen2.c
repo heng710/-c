@@ -4,7 +4,7 @@
 // Project name: test_one
 
 #include "../ui.h"
-
+#include "lv_video.h"
 void ui_Screen2_screen_init(void)
 {
     ui_Screen2 = lv_obj_create(NULL);
@@ -16,6 +16,17 @@ void ui_Screen2_screen_init(void)
     lv_obj_set_x(ui_Switch3, 419);
     lv_obj_set_y(ui_Switch3, -244);
     lv_obj_set_align(ui_Switch3, LV_ALIGN_CENTER);
+
+
+    ui_Container1 = lv_obj_create(ui_Screen2);
+    lv_obj_remove_style_all(ui_Container1);
+    lv_obj_set_width(ui_Container1, 989);
+    lv_obj_set_height(ui_Container1, 457);
+    lv_obj_set_x(ui_Container1, -5);
+    lv_obj_set_y(ui_Container1, 28);
+    lv_obj_set_align(ui_Container1, LV_ALIGN_CENTER);
+    lv_obj_clear_flag(ui_Container1, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_video_player_start(ui_Container1, "/mycode/my.mp4", 640, 360, true);
 
 
     lv_obj_add_event_cb(ui_Switch3, ui_event_Switch3, LV_EVENT_ALL, NULL);

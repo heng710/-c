@@ -8,7 +8,8 @@
 #include <sys/time.h>
 #include "a_test.h"
 #include "ui.h"
-
+#include "lvgl.h"
+#include "lv_video.h"
 #define DISP_BUF_SIZE (8 * 1024 * 1024)
 
 int main(void)
@@ -57,6 +58,7 @@ int main(void)
     // a_example();
     // a_example2();
     // a_example3();
+    lv_ffmpeg_init();
     ui_init();
     //img_show();
 

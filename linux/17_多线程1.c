@@ -5,7 +5,6 @@
 #include <strings.h>
 #include <string.h>
 #include<pthread.h>
-
 struct msgbuf{
         long mtype;       //消息的类型，必须大于0
         char mtext[1024];    //正文

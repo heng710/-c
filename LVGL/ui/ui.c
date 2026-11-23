@@ -6,6 +6,7 @@
 #include "ui.h"
 #include "ui_helpers.h"
 
+
 ///////////////////// VARIABLES ////////////////////
 void animin_Animation(lv_obj_t * TargetObject, int delay);
 void anhou_Animation(lv_obj_t * TargetObject, int delay);
@@ -42,6 +43,7 @@ void ui_Screen2_screen_init(void);
 lv_obj_t * ui_Screen2;
 void ui_event_Switch3(lv_event_t * e);
 lv_obj_t * ui_Switch3;
+lv_obj_t * ui_Container1;
 lv_obj_t * ui____initial_actions0;
 
 ///////////////////// TEST LVGL SETTINGS ////////////////////
@@ -66,11 +68,11 @@ void animin_Animation(lv_obj_t * TargetObject, int delay)
     lv_anim_set_values(&PropertyAnimation_0, -550, -113);
     lv_anim_set_path_cb(&PropertyAnimation_0, lv_anim_path_linear);
     lv_anim_set_delay(&PropertyAnimation_0, delay + 0);
-   // lv_anim_set_deleted_cb(&PropertyAnimation_0, _ui_anim_callback_free_user_data);
+    lv_anim_set_deleted_cb(&PropertyAnimation_0, _ui_anim_callback_free_user_data);
     lv_anim_set_playback_time(&PropertyAnimation_0, 0);
     lv_anim_set_playback_delay(&PropertyAnimation_0, 0);
     lv_anim_set_repeat_count(&PropertyAnimation_0, 0);
-    lv_anim_set_repeat_delay(&PropertyAnimation_0, 0);
+    //lv_anim_set_repeat_delay(&PropertyAnimation_0, 0);
     lv_anim_set_early_apply(&PropertyAnimation_0, false);
     lv_anim_start(&PropertyAnimation_0);
 
@@ -88,11 +90,11 @@ void anhou_Animation(lv_obj_t * TargetObject, int delay)
     lv_anim_set_values(&PropertyAnimation_0, -110, -550);
     lv_anim_set_path_cb(&PropertyAnimation_0, lv_anim_path_linear);
     lv_anim_set_delay(&PropertyAnimation_0, delay + 0);
-    //lv_anim_set_deleted_cb(&PropertyAnimation_0, _ui_anim_callback_free_user_data);
+    lv_anim_set_deleted_cb(&PropertyAnimation_0, _ui_anim_callback_free_user_data);
     lv_anim_set_playback_time(&PropertyAnimation_0, 0);
     lv_anim_set_playback_delay(&PropertyAnimation_0, 0);
     lv_anim_set_repeat_count(&PropertyAnimation_0, 0);
-    lv_anim_set_repeat_delay(&PropertyAnimation_0, 0);
+    //lv_anim_set_repeat_delay(&PropertyAnimation_0, 0);
     lv_anim_set_early_apply(&PropertyAnimation_0, false);
     lv_anim_start(&PropertyAnimation_0);
 
