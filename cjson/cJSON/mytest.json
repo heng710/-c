@@ -1,0 +1,18 @@
+{
+    "girfriend": null,
+    "isMarried": true,
+    "isStudent": false,
+    "isXXX": true,
+    "age": 17,
+    "scores": 3.140000,
+    "name": "nick",
+    "address": {
+        "country": "China",
+        "zipcode": 510500
+    },
+    "skills": [
+        "C",
+        "Java",
+        "Python"
+    ]
+}
