@@ -107,7 +107,7 @@ int main(void)
     cJSON *realtime=cJSON_GetObjectItem(result,"realtime");
     cJSON *info=cJSON_GetObjectItem(realtime,"info");
     printf("info:%s\n",info->valuestring);
-  
+
 
 
 
