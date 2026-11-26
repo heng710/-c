@@ -22,31 +22,183 @@ void ui_signup_screen_init(void);
 void ui_event_signup(lv_event_t * e);
 extern lv_obj_t * ui_signup;
 extern lv_obj_t * ui_signnup;
+void ui_event_userpass(lv_event_t * e);
+extern lv_obj_t * ui_userpass;
+extern lv_obj_t * ui_imgpass;
 void ui_event_username(lv_event_t * e);
 extern lv_obj_t * ui_username;
-void ui_event_username2(lv_event_t * e);
-extern lv_obj_t * ui_username2;
-extern lv_obj_t * ui_imgpass;
 extern lv_obj_t * ui_Checkbox1;
+void ui_event_imglogo(lv_event_t * e);
 extern lv_obj_t * ui_imglogo;
 extern lv_obj_t * ui_imguser;
+void ui_event_logo(lv_event_t * e);
+extern lv_obj_t * ui_logo;
+extern lv_obj_t * ui_Label9;
+void ui_event_zhuce(lv_event_t * e);
+extern lv_obj_t * ui_zhuce;
+extern lv_obj_t * ui_Label6;
 extern lv_obj_t * ui_times;
 extern lv_obj_t * ui_Label5;
 extern lv_obj_t * ui_Label8;
 extern lv_obj_t * ui_Label7;
-void ui_event_zhuce(lv_event_t * e);
-extern lv_obj_t * ui_zhuce;
-extern lv_obj_t * ui_Label6;
-void ui_event_logo(lv_event_t * e);
-extern lv_obj_t * ui_logo;
-extern lv_obj_t * ui_Label9;
 extern lv_obj_t * ui_Keyboard1;
 // SCREEN: ui_home
 void ui_home_screen_init(void);
 extern lv_obj_t * ui_home;
+extern lv_obj_t * ui_Container4;
+void ui_event_Image19(lv_event_t * e);
+extern lv_obj_t * ui_Image19;
+void ui_event_Image20(lv_event_t * e);
+extern lv_obj_t * ui_Image20;
+void ui_event_Image21(lv_event_t * e);
+extern lv_obj_t * ui_Image21;
+void ui_event_Image22(lv_event_t * e);
+extern lv_obj_t * ui_Image22;
+void ui_event_Image1(lv_event_t * e);
+extern lv_obj_t * ui_Image1;
+// SCREEN: ui_music
+void ui_music_screen_init(void);
+extern lv_obj_t * ui_music;
 extern lv_obj_t * ui_Container1;
-void ui_event_Panel3(lv_event_t * e);
+extern lv_obj_t * ui_Container2;
+extern lv_obj_t * ui_Container3;
+extern lv_obj_t * ui_inright;
+extern lv_obj_t * ui_inleft;
+void ui_event_instart(lv_event_t * e);
+extern lv_obj_t * ui_instart;
+void ui_event_imgplaylist(lv_event_t * e);
+extern lv_obj_t * ui_imgplaylist;
+void ui_event_instop(lv_event_t * e);
+extern lv_obj_t * ui_instop;
+void ui_event_musiclist(lv_event_t * e);
+extern lv_obj_t * ui_musiclist;
+void ui_event_toprqi(lv_event_t * e);
+extern lv_obj_t * ui_toprqi;
+extern lv_obj_t * ui_Panel1;
+extern lv_obj_t * ui_Progressbar;
+void ui_event_inclose(lv_event_t * e);
+extern lv_obj_t * ui_inclose;
+void ui_event_sound(lv_event_t * e);
+extern lv_obj_t * ui_sound;
+void ui_event_Playlist(lv_event_t * e);
+extern lv_obj_t * ui_Playlist;
+// SCREEN: ui_video
+void ui_video_screen_init(void);
+extern lv_obj_t * ui_video;
+void ui_event_voidenull(lv_event_t * e);
+extern lv_obj_t * ui_voidenull;
+void ui_event_toprqi2(lv_event_t * e);
+extern lv_obj_t * ui_toprqi2;
 extern lv_obj_t * ui_Panel3;
+void ui_event_inclose2(lv_event_t * e);
+extern lv_obj_t * ui_inclose2;
+extern lv_obj_t * ui_Navigationbar;
+extern lv_obj_t * ui_Progressbar2;
+extern lv_obj_t * ui_inright2;
+extern lv_obj_t * ui_inleft2;
+void ui_event_instart2(lv_event_t * e);
+extern lv_obj_t * ui_instart2;
+void ui_event_imgplaylist2(lv_event_t * e);
+extern lv_obj_t * ui_imgplaylist2;
+void ui_event_instop2(lv_event_t * e);
+extern lv_obj_t * ui_instop2;
+void ui_event_musiclist2(lv_event_t * e);
+extern lv_obj_t * ui_musiclist2;
+void ui_event_sound2(lv_event_t * e);
+extern lv_obj_t * ui_sound2;
+void ui_event_Playlist2(lv_event_t * e);
+extern lv_obj_t * ui_Playlist2;
+// SCREEN: ui_chat
+void ui_chat_screen_init(void);
+extern lv_obj_t * ui_chat;
+extern lv_obj_t * ui_chat1;
+void ui_event_libotton(lv_event_t * e);
+extern lv_obj_t * ui_libotton;
+extern lv_obj_t * ui_litext;
+void ui_event_meibotton(lv_event_t * e);
+extern lv_obj_t * ui_meibotton;
+extern lv_obj_t * ui_meitext;
+void ui_event_mybutton(lv_event_t * e);
+extern lv_obj_t * ui_mybutton;
+extern lv_obj_t * ui_zijitext;
+void ui_event_group(lv_event_t * e);
+extern lv_obj_t * ui_group;
+extern lv_obj_t * ui_Label11;
+extern lv_obj_t * ui_chathome;
+void ui_event_TextArea3(lv_event_t * e);
+extern lv_obj_t * ui_TextArea3;
+extern lv_obj_t * ui_Button2;
+extern lv_obj_t * ui_Label2;
+extern lv_obj_t * ui_Keyboard2;
+void ui_event_toprqi3(lv_event_t * e);
+extern lv_obj_t * ui_toprqi3;
+extern lv_obj_t * ui_Panel4;
+void ui_event_inclose3(lv_event_t * e);
+extern lv_obj_t * ui_inclose3;
+// SCREEN: ui_game
+void ui_game_screen_init(void);
+extern lv_obj_t * ui_game;
+void ui_event_toprqi4(lv_event_t * e);
+extern lv_obj_t * ui_toprqi4;
+extern lv_obj_t * ui_Panel5;
+void ui_event_inclose4(lv_event_t * e);
+extern lv_obj_t * ui_inclose4;
+// SCREEN: ui_weather
+void ui_weather_screen_init(void);
+extern lv_obj_t * ui_weather;
+extern lv_obj_t * ui_background;
+extern lv_obj_t * ui_head;
+extern lv_obj_t * ui_city;
+extern lv_obj_t * ui_date;
+extern lv_obj_t * ui_week;
+extern lv_obj_t * ui_hour;
+extern lv_obj_t * ui_hourmen;
+extern lv_obj_t * ui_men;
+extern lv_obj_t * ui_temp;
+extern lv_obj_t * ui_Label12;
+extern lv_obj_t * ui_Label13;
+extern lv_obj_t * ui_Variable;
+extern lv_obj_t * ui_Image2;
+extern lv_obj_t * ui_body;
+extern lv_obj_t * ui_body1;
+extern lv_obj_t * ui_Image5;
+extern lv_obj_t * ui_Label1;
+extern lv_obj_t * ui_Label3;
+extern lv_obj_t * ui_Label10;
+extern lv_obj_t * ui_body2;
+extern lv_obj_t * ui_Image4;
+extern lv_obj_t * ui_Label16;
+extern lv_obj_t * ui_Label4;
+extern lv_obj_t * ui_Label14;
+extern lv_obj_t * ui_body3;
+extern lv_obj_t * ui_Image6;
+extern lv_obj_t * ui_Label17;
+extern lv_obj_t * ui_Label19;
+extern lv_obj_t * ui_body4;
+extern lv_obj_t * ui_Image7;
+extern lv_obj_t * ui_Label20;
+extern lv_obj_t * ui_Label21;
+extern lv_obj_t * ui_tail;
+extern lv_obj_t * ui_tail1;
+extern lv_obj_t * ui_Image8;
+extern lv_obj_t * ui_Label23;
+extern lv_obj_t * ui_Label15;
+extern lv_obj_t * ui_Label18;
+extern lv_obj_t * ui_tail2;
+extern lv_obj_t * ui_Image9;
+extern lv_obj_t * ui_Label26;
+extern lv_obj_t * ui_Label22;
+extern lv_obj_t * ui_Label24;
+extern lv_obj_t * ui_tail3;
+extern lv_obj_t * ui_Image10;
+extern lv_obj_t * ui_Label27;
+extern lv_obj_t * ui_Label28;
+extern lv_obj_t * ui_Label29;
+void ui_event_toprqi5(lv_event_t * e);
+extern lv_obj_t * ui_toprqi5;
+extern lv_obj_t * ui_Panel6;
+void ui_event_inclose5(lv_event_t * e);
+extern lv_obj_t * ui_inclose5;
 extern lv_obj_t * ui____initial_actions0;
 
 
@@ -54,13 +206,55 @@ LV_IMG_DECLARE(ui_img_1_png);    // assets/1.png
 LV_IMG_DECLARE(ui_img_33333_png);    // assets/33333.png
 LV_IMG_DECLARE(ui_img_11111_png);    // assets/11111.png
 LV_IMG_DECLARE(ui_img_2222_png);    // assets/2222.png
+LV_IMG_DECLARE(ui_img_1111_png);    // assets/1111.png
+LV_IMG_DECLARE(ui_img_tianqi_png);    // assets/tianqi.png
+LV_IMG_DECLARE(ui_img_game_png);    // assets/game.png
+LV_IMG_DECLARE(ui_img_liaotian_png);    // assets/liaotian.png
+LV_IMG_DECLARE(ui_img_video_png);    // assets/video.png
+LV_IMG_DECLARE(ui_img_music_png);    // assets/music.png
+LV_IMG_DECLARE(ui_img_playlist_png);    // assets/Playlist.png
+LV_IMG_DECLARE(ui_img_132318236);    // assets/xpian (2).png
+LV_IMG_DECLARE(ui_img_right_png);    // assets/right.png
+LV_IMG_DECLARE(ui_img_left_png);    // assets/left.png
+LV_IMG_DECLARE(ui_img_start_png);    // assets/start.png
+LV_IMG_DECLARE(ui_img_stop_png);    // assets/stop.png
+LV_IMG_DECLARE(ui_img_volume_png);    // assets/Volume.png
+LV_IMG_DECLARE(ui_img_close_png);    // assets/close.png
+LV_IMG_DECLARE(ui_img_option_png);    // assets/Option.png
+LV_IMG_DECLARE(ui_img_duoyun_png);    // assets/duoyun.png
+LV_IMG_DECLARE(ui_img_humidity_png);    // assets/Humidity.png
+LV_IMG_DECLARE(ui_img_windspeed_png);    // assets/windspeed.png
+LV_IMG_DECLARE(ui_img_winddirection_png);    // assets/Winddirection.png
+LV_IMG_DECLARE(ui_img_vu_png);    // assets/vu.png
+LV_IMG_DECLARE(ui_img_uv_png);    // assets/uv.png
+LV_IMG_DECLARE(ui_img_duoyun1_png);    // assets/duoyun1.png
+LV_IMG_DECLARE(ui_img_1_png);    // assets/1.png
+LV_IMG_DECLARE(ui_img_1111_png);    // assets/1111.png
+LV_IMG_DECLARE(ui_img_11111_png);    // assets/11111.png
 LV_IMG_DECLARE(ui_img_2_png);    // assets/2.png
+LV_IMG_DECLARE(ui_img_2222_png);    // assets/2222.png
+LV_IMG_DECLARE(ui_img_3_png);    // assets/3.png
+LV_IMG_DECLARE(ui_img_33333_png);    // assets/33333.png
+LV_IMG_DECLARE(ui_img_duoyun1_png);    // assets/duoyun1.png
 
 
 
-LV_FONT_DECLARE(ui_font_Font1);
 LV_FONT_DECLARE(ui_font_Aheiti);
+LV_FONT_DECLARE(ui_font_cccc);
+LV_FONT_DECLARE(ui_font_Font1);
+LV_FONT_DECLARE(ui_font_gedan);
+LV_FONT_DECLARE(ui_font_handan);
+LV_FONT_DECLARE(ui_font_hour100);
 LV_FONT_DECLARE(ui_font_hti);
+LV_FONT_DECLARE(ui_font_mulv);
+LV_FONT_DECLARE(ui_font_send30);
+LV_FONT_DECLARE(ui_font_sheshidu);
+LV_FONT_DECLARE(ui_font_temp130);
+LV_FONT_DECLARE(ui_font_weather);
+LV_FONT_DECLARE(ui_font_zhou);
+LV_FONT_DECLARE(ui_font_movefont);
+LV_FONT_DECLARE(ui_font_tailfont4);
+LV_FONT_DECLARE(ui_font_bodyfont1);
 
 
 

@@ -16,35 +16,198 @@ void ui_signup_screen_init(void);
 void ui_event_signup(lv_event_t * e);
 lv_obj_t * ui_signup;
 lv_obj_t * ui_signnup;
+void ui_event_userpass(lv_event_t * e);
+lv_obj_t * ui_userpass;
+lv_obj_t * ui_imgpass;
 void ui_event_username(lv_event_t * e);
 lv_obj_t * ui_username;
-void ui_event_username2(lv_event_t * e);
-lv_obj_t * ui_username2;
-lv_obj_t * ui_imgpass;
 lv_obj_t * ui_Checkbox1;
+void ui_event_imglogo(lv_event_t * e);
 lv_obj_t * ui_imglogo;
 lv_obj_t * ui_imguser;
+void ui_event_logo(lv_event_t * e);
+lv_obj_t * ui_logo;
+lv_obj_t * ui_Label9;
+void ui_event_zhuce(lv_event_t * e);
+lv_obj_t * ui_zhuce;
+lv_obj_t * ui_Label6;
 lv_obj_t * ui_times;
 lv_obj_t * ui_Label5;
 lv_obj_t * ui_Label8;
 lv_obj_t * ui_Label7;
-void ui_event_zhuce(lv_event_t * e);
-lv_obj_t * ui_zhuce;
-lv_obj_t * ui_Label6;
-void ui_event_logo(lv_event_t * e);
-lv_obj_t * ui_logo;
-lv_obj_t * ui_Label9;
 lv_obj_t * ui_Keyboard1;
 
 
 // SCREEN: ui_home
 void ui_home_screen_init(void);
 lv_obj_t * ui_home;
+lv_obj_t * ui_Container4;
+void ui_event_Image19(lv_event_t * e);
+lv_obj_t * ui_Image19;
+void ui_event_Image20(lv_event_t * e);
+lv_obj_t * ui_Image20;
+void ui_event_Image21(lv_event_t * e);
+lv_obj_t * ui_Image21;
+void ui_event_Image22(lv_event_t * e);
+lv_obj_t * ui_Image22;
+void ui_event_Image1(lv_event_t * e);
+lv_obj_t * ui_Image1;
+
+
+// SCREEN: ui_music
+void ui_music_screen_init(void);
+lv_obj_t * ui_music;
 lv_obj_t * ui_Container1;
-void ui_event_Panel3(lv_event_t * e);
+lv_obj_t * ui_Container2;
+lv_obj_t * ui_Container3;
+lv_obj_t * ui_inright;
+lv_obj_t * ui_inleft;
+void ui_event_instart(lv_event_t * e);
+lv_obj_t * ui_instart;
+void ui_event_imgplaylist(lv_event_t * e);
+lv_obj_t * ui_imgplaylist;
+void ui_event_instop(lv_event_t * e);
+lv_obj_t * ui_instop;
+void ui_event_musiclist(lv_event_t * e);
+lv_obj_t * ui_musiclist;
+void ui_event_toprqi(lv_event_t * e);
+lv_obj_t * ui_toprqi;
+lv_obj_t * ui_Panel1;
+lv_obj_t * ui_Progressbar;
+void ui_event_inclose(lv_event_t * e);
+lv_obj_t * ui_inclose;
+void ui_event_sound(lv_event_t * e);
+lv_obj_t * ui_sound;
+void ui_event_Playlist(lv_event_t * e);
+lv_obj_t * ui_Playlist;
+
+
+// SCREEN: ui_video
+void ui_video_screen_init(void);
+lv_obj_t * ui_video;
+void ui_event_voidenull(lv_event_t * e);
+lv_obj_t * ui_voidenull;
+void ui_event_toprqi2(lv_event_t * e);
+lv_obj_t * ui_toprqi2;
 lv_obj_t * ui_Panel3;
+void ui_event_inclose2(lv_event_t * e);
+lv_obj_t * ui_inclose2;
+lv_obj_t * ui_Navigationbar;
+lv_obj_t * ui_Progressbar2;
+lv_obj_t * ui_inright2;
+lv_obj_t * ui_inleft2;
+void ui_event_instart2(lv_event_t * e);
+lv_obj_t * ui_instart2;
+void ui_event_imgplaylist2(lv_event_t * e);
+lv_obj_t * ui_imgplaylist2;
+void ui_event_instop2(lv_event_t * e);
+lv_obj_t * ui_instop2;
+void ui_event_musiclist2(lv_event_t * e);
+lv_obj_t * ui_musiclist2;
+void ui_event_sound2(lv_event_t * e);
+lv_obj_t * ui_sound2;
+void ui_event_Playlist2(lv_event_t * e);
+lv_obj_t * ui_Playlist2;
+
+
+// SCREEN: ui_chat
+void ui_chat_screen_init(void);
+lv_obj_t * ui_chat;
+lv_obj_t * ui_chat1;
+void ui_event_libotton(lv_event_t * e);
+lv_obj_t * ui_libotton;
+lv_obj_t * ui_litext;
+void ui_event_meibotton(lv_event_t * e);
+lv_obj_t * ui_meibotton;
+lv_obj_t * ui_meitext;
+void ui_event_mybutton(lv_event_t * e);
+lv_obj_t * ui_mybutton;
+lv_obj_t * ui_zijitext;
+void ui_event_group(lv_event_t * e);
+lv_obj_t * ui_group;
+lv_obj_t * ui_Label11;
+lv_obj_t * ui_chathome;
+void ui_event_TextArea3(lv_event_t * e);
+lv_obj_t * ui_TextArea3;
+lv_obj_t * ui_Button2;
+lv_obj_t * ui_Label2;
+lv_obj_t * ui_Keyboard2;
+void ui_event_toprqi3(lv_event_t * e);
+lv_obj_t * ui_toprqi3;
+lv_obj_t * ui_Panel4;
+void ui_event_inclose3(lv_event_t * e);
+lv_obj_t * ui_inclose3;
+
+
+// SCREEN: ui_game
+void ui_game_screen_init(void);
+lv_obj_t * ui_game;
+void ui_event_toprqi4(lv_event_t * e);
+lv_obj_t * ui_toprqi4;
+lv_obj_t * ui_Panel5;
+void ui_event_inclose4(lv_event_t * e);
+lv_obj_t * ui_inclose4;
+
+
+// SCREEN: ui_weather
+void ui_weather_screen_init(void);
+lv_obj_t * ui_weather;
+lv_obj_t * ui_background;
+lv_obj_t * ui_head;
+lv_obj_t * ui_city;
+lv_obj_t * ui_date;
+lv_obj_t * ui_week;
+lv_obj_t * ui_hour;
+lv_obj_t * ui_hourmen;
+lv_obj_t * ui_men;
+lv_obj_t * ui_temp;
+lv_obj_t * ui_Label12;
+lv_obj_t * ui_Label13;
+lv_obj_t * ui_Variable;
+lv_obj_t * ui_Image2;
+lv_obj_t * ui_body;
+lv_obj_t * ui_body1;
+lv_obj_t * ui_Image5;
+lv_obj_t * ui_Label1;
+lv_obj_t * ui_Label3;
+lv_obj_t * ui_Label10;
+lv_obj_t * ui_body2;
+lv_obj_t * ui_Image4;
+lv_obj_t * ui_Label16;
+lv_obj_t * ui_Label4;
+lv_obj_t * ui_Label14;
+lv_obj_t * ui_body3;
+lv_obj_t * ui_Image6;
+lv_obj_t * ui_Label17;
+lv_obj_t * ui_Label19;
+lv_obj_t * ui_body4;
+lv_obj_t * ui_Image7;
+lv_obj_t * ui_Label20;
+lv_obj_t * ui_Label21;
+lv_obj_t * ui_tail;
+lv_obj_t * ui_tail1;
+lv_obj_t * ui_Image8;
+lv_obj_t * ui_Label23;
+lv_obj_t * ui_Label15;
+lv_obj_t * ui_Label18;
+lv_obj_t * ui_tail2;
+lv_obj_t * ui_Image9;
+lv_obj_t * ui_Label26;
+lv_obj_t * ui_Label22;
+lv_obj_t * ui_Label24;
+lv_obj_t * ui_tail3;
+lv_obj_t * ui_Image10;
+lv_obj_t * ui_Label27;
+lv_obj_t * ui_Label28;
+lv_obj_t * ui_Label29;
+void ui_event_toprqi5(lv_event_t * e);
+lv_obj_t * ui_toprqi5;
+lv_obj_t * ui_Panel6;
+void ui_event_inclose5(lv_event_t * e);
+lv_obj_t * ui_inclose5;
 lv_obj_t * ui____initial_actions0;
-const lv_img_dsc_t * ui_imgset_[5] = {&ui_img_1_png, &ui_img_2_png, &ui_img_11111_png, &ui_img_2222_png, &ui_img_33333_png};
+const lv_img_dsc_t * ui_imgset_[7] = {&ui_img_1_png, &ui_img_1111_png, &ui_img_11111_png, &ui_img_2_png, &ui_img_2222_png, &ui_img_3_png, &ui_img_33333_png};
+const lv_img_dsc_t * ui_imgset_duoyun[1] = {&ui_img_duoyun1_png};
 
 ///////////////////// TEST LVGL SETTINGS ////////////////////
 #if LV_COLOR_DEPTH != 32
@@ -120,6 +283,20 @@ void ui_event_signup(lv_event_t * e)
         _ui_flag_modify(ui_times, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
     }
 }
+void ui_event_userpass(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_FOCUSED) {
+        _ui_flag_modify(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_keyboard_set_target(ui_Keyboard1,  ui_userpass);
+    }
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+    }
+}
 void ui_event_username(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
@@ -134,18 +311,23 @@ void ui_event_username(lv_event_t * e)
         _ui_flag_modify(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
     }
 }
-void ui_event_username2(lv_event_t * e)
+void ui_event_imglogo(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_FOCUSED) {
-        _ui_flag_modify(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-    }
     if(event_code == LV_EVENT_CLICKED) {
-        _ui_keyboard_set_target(ui_Keyboard1,  ui_username);
+        _ui_flag_modify(ui_logo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_zhuce, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_Checkbox1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_imglogo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
     }
-    if(event_code == LV_EVENT_DEFOCUSED) {
-        _ui_flag_modify(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+}
+void ui_event_logo(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
     }
 }
 void ui_event_zhuce(lv_event_t * e)
@@ -156,22 +338,314 @@ void ui_event_zhuce(lv_event_t * e)
         _ui_flag_modify(ui_Checkbox1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
         _ui_flag_modify(ui_logo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
         _ui_flag_modify(ui_zhuce, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+        _ui_flag_modify(ui_imglogo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
     }
 }
-void ui_event_logo(lv_event_t * e)
+void ui_event_Image19(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
-        _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_MOVE_LEFT, 300, 0, &ui_home_screen_init);
+        _ui_screen_change(&ui_weather, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_weather_screen_init);
     }
 }
-void ui_event_Panel3(lv_event_t * e)
+void ui_event_Image20(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_game, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_game_screen_init);
+    }
+}
+void ui_event_Image21(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_chat, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_chat_screen_init);
+    }
+}
+void ui_event_Image22(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_video, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_video_screen_init);
+    }
+}
+void ui_event_Image1(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_music, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_music_screen_init);
+    }
+}
+void ui_event_instart(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_PRESSED) {
-        _ui_flag_modify(ui_times, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_instart, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_instop, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_imgplaylist(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_Playlist, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+    }
+}
+void ui_event_instop(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_instart, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_instop, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+}
+void ui_event_musiclist(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_PRESSED) {
+        _ui_flag_modify(ui_sound, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+    }
+}
+void ui_event_toprqi(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_Panel1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_inclose, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+    if(event_code == LV_EVENT_FOCUSED) {
+        _ui_flag_modify(ui_Panel1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_inclose, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_inclose(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
+    }
+}
+void ui_event_sound(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_sound, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+}
+void ui_event_Playlist(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_Playlist, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+}
+void ui_event_voidenull(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_Navigationbar, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+    }
+}
+void ui_event_toprqi2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_Panel3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_inclose2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+    if(event_code == LV_EVENT_FOCUSED) {
+        _ui_flag_modify(ui_Panel3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_inclose2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_inclose2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
+    }
+}
+void ui_event_instart2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_PRESSED) {
+        _ui_flag_modify(ui_instart2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_instop2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_imgplaylist2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_Playlist2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+    }
+}
+void ui_event_instop2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_instart2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_instop2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+}
+void ui_event_musiclist2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_PRESSED) {
+        _ui_flag_modify(ui_sound2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+    }
+}
+void ui_event_sound2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_sound2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+}
+void ui_event_Playlist2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_Playlist2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+}
+void ui_event_libotton(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_chathome, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_TextArea3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_Button2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_meibotton(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_chathome, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_TextArea3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_Button2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_mybutton(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_chathome, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_TextArea3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_Button2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_group(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_flag_modify(ui_chathome, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_TextArea3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_Button2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_TextArea3(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_keyboard_set_target(ui_Keyboard2,  ui_TextArea3);
+    }
+    if(event_code == LV_EVENT_FOCUSED) {
+        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+}
+void ui_event_toprqi3(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_Panel4, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_inclose3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+    if(event_code == LV_EVENT_FOCUSED) {
+        _ui_flag_modify(ui_inclose3, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_Panel4, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_inclose3(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
+    }
+}
+void ui_event_toprqi4(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_Panel5, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_inclose4, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+    if(event_code == LV_EVENT_FOCUSED) {
+        _ui_flag_modify(ui_Panel5, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_inclose4, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_inclose4(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
+    }
+}
+void ui_event_toprqi5(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_DEFOCUSED) {
+        _ui_flag_modify(ui_Panel6, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_inclose5, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    }
+    if(event_code == LV_EVENT_FOCUSED) {
+        _ui_flag_modify(ui_Panel6, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_inclose5, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    }
+}
+void ui_event_inclose5(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_CLICKED) {
+        _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
     }
 }
 
@@ -185,6 +659,11 @@ void ui_init(void)
     lv_disp_set_theme(dispp, theme);
     ui_signup_screen_init();
     ui_home_screen_init();
+    ui_music_screen_init();
+    ui_video_screen_init();
+    ui_chat_screen_init();
+    ui_game_screen_init();
+    ui_weather_screen_init();
     ui____initial_actions0 = lv_obj_create(NULL);
     lv_disp_load_scr(ui_signup);
 }

@@ -14,8 +14,8 @@ void ui_signup_screen_init(void)
     ui_signnup = lv_obj_create(ui_signup);
     lv_obj_set_width(ui_signnup, 652);
     lv_obj_set_height(ui_signnup, 321);
-    lv_obj_set_x(ui_signnup, 30);
-    lv_obj_set_y(ui_signnup, -29);
+    lv_obj_set_x(ui_signnup, 27);
+    lv_obj_set_y(ui_signnup, 471);
     lv_obj_set_align(ui_signnup, LV_ALIGN_CENTER);
     lv_obj_clear_flag(ui_signnup, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_bg_color(ui_signnup, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -28,6 +28,32 @@ void ui_signup_screen_init(void)
     lv_obj_set_style_shadow_spread(ui_signnup, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_ofs_x(ui_signnup, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_shadow_ofs_y(ui_signnup, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_userpass = lv_textarea_create(ui_signnup);
+    lv_obj_set_width(ui_userpass, 390);
+    lv_obj_set_height(ui_userpass, LV_SIZE_CONTENT);    /// 47
+    lv_obj_set_x(ui_userpass, 25);
+    lv_obj_set_y(ui_userpass, -8);
+    lv_obj_set_align(ui_userpass, LV_ALIGN_CENTER);
+    if("0123456789" == "") lv_textarea_set_accepted_chars(ui_userpass, NULL);
+    else lv_textarea_set_accepted_chars(ui_userpass, "0123456789");
+    lv_textarea_set_placeholder_text(ui_userpass, "PassWord");
+    lv_textarea_set_one_line(ui_userpass, true);
+    lv_obj_set_style_text_font(ui_userpass, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_userpass, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_userpass, 200, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+
+
+    ui_imgpass = lv_img_create(ui_signnup);
+    lv_img_set_src(ui_imgpass, &ui_img_33333_png);
+    lv_obj_set_width(ui_imgpass, LV_SIZE_CONTENT);   /// 50
+    lv_obj_set_height(ui_imgpass, LV_SIZE_CONTENT);    /// 50
+    lv_obj_set_x(ui_imgpass, -194);
+    lv_obj_set_y(ui_imgpass, -8);
+    lv_obj_set_align(ui_imgpass, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_imgpass, LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
+    lv_obj_clear_flag(ui_imgpass, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_username = lv_textarea_create(ui_signnup);
     lv_obj_set_width(ui_username, 390);
@@ -44,32 +70,6 @@ void ui_signup_screen_init(void)
     lv_obj_set_style_bg_opa(ui_username, 200, LV_PART_MAIN | LV_STATE_DEFAULT);
 
 
-
-    ui_username2 = lv_textarea_create(ui_signnup);
-    lv_obj_set_width(ui_username2, 390);
-    lv_obj_set_height(ui_username2, LV_SIZE_CONTENT);    /// 47
-    lv_obj_set_x(ui_username2, 25);
-    lv_obj_set_y(ui_username2, -8);
-    lv_obj_set_align(ui_username2, LV_ALIGN_CENTER);
-    if("0123456789" == "") lv_textarea_set_accepted_chars(ui_username2, NULL);
-    else lv_textarea_set_accepted_chars(ui_username2, "0123456789");
-    lv_textarea_set_placeholder_text(ui_username2, "PassWord");
-    lv_textarea_set_one_line(ui_username2, true);
-    lv_obj_set_style_text_font(ui_username2, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_username2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_username2, 200, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-
-
-    ui_imgpass = lv_img_create(ui_signnup);
-    lv_img_set_src(ui_imgpass, &ui_img_33333_png);
-    lv_obj_set_width(ui_imgpass, LV_SIZE_CONTENT);   /// 50
-    lv_obj_set_height(ui_imgpass, LV_SIZE_CONTENT);    /// 50
-    lv_obj_set_x(ui_imgpass, -194);
-    lv_obj_set_y(ui_imgpass, -8);
-    lv_obj_set_align(ui_imgpass, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_imgpass, LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
-    lv_obj_clear_flag(ui_imgpass, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_Checkbox1 = lv_checkbox_create(ui_signnup);
     lv_checkbox_set_text(ui_Checkbox1, "我确认是本人登录");
@@ -88,7 +88,7 @@ void ui_signup_screen_init(void)
     lv_obj_set_x(ui_imglogo, 178);
     lv_obj_set_y(ui_imglogo, 73);
     lv_obj_set_align(ui_imglogo, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_imglogo, LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
+    lv_obj_add_flag(ui_imglogo, LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
     lv_obj_clear_flag(ui_imglogo, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_imguser = lv_img_create(ui_signnup);
@@ -101,6 +101,42 @@ void ui_signup_screen_init(void)
     lv_obj_add_flag(ui_imguser, LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
     lv_obj_clear_flag(ui_imguser, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
+    ui_logo = lv_btn_create(ui_signnup);
+    lv_obj_set_width(ui_logo, 140);
+    lv_obj_set_height(ui_logo, 50);
+    lv_obj_set_x(ui_logo, 137);
+    lv_obj_set_y(ui_logo, 86);
+    lv_obj_set_align(ui_logo, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_logo, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_clear_flag(ui_logo, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_Label9 = lv_label_create(ui_logo);
+    lv_obj_set_width(ui_Label9, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label9, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_Label9, 6);
+    lv_obj_set_y(ui_Label9, -2);
+    lv_obj_set_align(ui_Label9, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label9, "登录");
+    lv_obj_set_style_text_font(ui_Label9, &ui_font_hti, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_zhuce = lv_btn_create(ui_signnup);
+    lv_obj_set_width(ui_zhuce, 140);
+    lv_obj_set_height(ui_zhuce, 50);
+    lv_obj_set_x(ui_zhuce, -94);
+    lv_obj_set_y(ui_zhuce, 84);
+    lv_obj_set_align(ui_zhuce, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_zhuce, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_clear_flag(ui_zhuce, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_Label6 = lv_label_create(ui_zhuce);
+    lv_obj_set_width(ui_Label6, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label6, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_Label6, -1);
+    lv_obj_set_y(ui_Label6, -2);
+    lv_obj_set_align(ui_Label6, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label6, "注册");
+    lv_obj_set_style_text_font(ui_Label6, &ui_font_hti, LV_PART_MAIN | LV_STATE_DEFAULT);
+
     ui_times = lv_obj_create(ui_signup);
     lv_obj_remove_style_all(ui_times);
     lv_obj_set_width(ui_times, 633);
@@ -108,7 +144,6 @@ void ui_signup_screen_init(void)
     lv_obj_set_x(ui_times, 6);
     lv_obj_set_y(ui_times, -87);
     lv_obj_set_align(ui_times, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_times, LV_OBJ_FLAG_HIDDEN);     /// Flags
     lv_obj_clear_flag(ui_times, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_Label5 = lv_label_create(ui_times);
@@ -142,42 +177,6 @@ void ui_signup_screen_init(void)
     lv_label_set_text(ui_Label7, ":");
     lv_obj_set_style_text_font(ui_Label7, &ui_font_Aheiti, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_zhuce = lv_btn_create(ui_signup);
-    lv_obj_set_width(ui_zhuce, 140);
-    lv_obj_set_height(ui_zhuce, 50);
-    lv_obj_set_x(ui_zhuce, -66);
-    lv_obj_set_y(ui_zhuce, 58);
-    lv_obj_set_align(ui_zhuce, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_zhuce, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    lv_obj_clear_flag(ui_zhuce, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
-    ui_Label6 = lv_label_create(ui_zhuce);
-    lv_obj_set_width(ui_Label6, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_Label6, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_Label6, -1);
-    lv_obj_set_y(ui_Label6, -2);
-    lv_obj_set_align(ui_Label6, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label6, "注册");
-    lv_obj_set_style_text_font(ui_Label6, &ui_font_hti, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_logo = lv_btn_create(ui_signup);
-    lv_obj_set_width(ui_logo, 140);
-    lv_obj_set_height(ui_logo, 50);
-    lv_obj_set_x(ui_logo, 160);
-    lv_obj_set_y(ui_logo, 56);
-    lv_obj_set_align(ui_logo, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_logo, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
-    lv_obj_clear_flag(ui_logo, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
-    ui_Label9 = lv_label_create(ui_logo);
-    lv_obj_set_width(ui_Label9, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_Label9, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_Label9, 6);
-    lv_obj_set_y(ui_Label9, -2);
-    lv_obj_set_align(ui_Label9, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label9, "登录");
-    lv_obj_set_style_text_font(ui_Label9, &ui_font_hti, LV_PART_MAIN | LV_STATE_DEFAULT);
-
     ui_Keyboard1 = lv_keyboard_create(ui_signup);
     lv_obj_set_width(ui_Keyboard1, 743);
     lv_obj_set_height(ui_Keyboard1, 235);
@@ -186,10 +185,11 @@ void ui_signup_screen_init(void)
     lv_obj_set_align(ui_Keyboard1, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN);     /// Flags
 
+    lv_obj_add_event_cb(ui_userpass, ui_event_userpass, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_username, ui_event_username, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_username2, ui_event_username2, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_zhuce, ui_event_zhuce, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_imglogo, ui_event_imglogo, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_logo, ui_event_logo, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_zhuce, ui_event_zhuce, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_signup, ui_event_signup, LV_EVENT_ALL, NULL);
 
 }
