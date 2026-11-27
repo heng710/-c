@@ -4,6 +4,7 @@
 // Project name: SquareLine_Project
 
 #include "../ui.h"
+#include "../chat_client.h"
 
 void ui_chat_screen_init(void)
 {
@@ -185,5 +186,8 @@ void ui_chat_screen_init(void)
     lv_obj_add_event_cb(ui_TextArea3, ui_event_TextArea3, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_inclose3, ui_event_inclose3, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_toprqi3, ui_event_toprqi3, LV_EVENT_ALL, NULL);
+
+    /* 聊天逻辑（会话切换、发送、收消息）都放在 chat_client.c 里 */
+    chat_client_init();
 
 }

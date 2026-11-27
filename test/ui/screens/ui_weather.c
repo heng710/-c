@@ -4,6 +4,8 @@
 // Project name: SquareLine_Project
 
 #include "../ui.h"
+#include "../time_utils.h"
+#include "../weather_client.h"
 
 void ui_weather_screen_init(void)
 {
@@ -122,7 +124,7 @@ void ui_weather_screen_init(void)
     lv_obj_set_align(ui_Variable, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Variable, "晴转多云");
     lv_obj_set_style_text_font(ui_Variable, &ui_font_weather, LV_PART_MAIN | LV_STATE_DEFAULT);
-
+    // 天气图标 
     ui_Image2 = lv_img_create(ui_head);
     lv_img_set_src(ui_Image2, &ui_img_duoyun_png);
     lv_obj_set_width(ui_Image2, LV_SIZE_CONTENT);   /// 1
@@ -373,7 +375,7 @@ void ui_weather_screen_init(void)
     ui_Label18 = lv_label_create(ui_tail1);
     lv_obj_set_width(ui_Label18, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Label18, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_Label18, 26);
+    lv_obj_set_x(ui_Label18, 28);
     lv_obj_set_y(ui_Label18, 8);
     lv_obj_set_align(ui_Label18, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Label18, "°C");
@@ -420,7 +422,7 @@ void ui_weather_screen_init(void)
     ui_Label24 = lv_label_create(ui_tail2);
     lv_obj_set_width(ui_Label24, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Label24, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_Label24, 32);
+    lv_obj_set_x(ui_Label24, 36);
     lv_obj_set_y(ui_Label24, 6);
     lv_obj_set_align(ui_Label24, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Label24, "°C");
@@ -467,7 +469,7 @@ void ui_weather_screen_init(void)
     ui_Label29 = lv_label_create(ui_tail3);
     lv_obj_set_width(ui_Label29, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Label29, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_Label29, 38);
+    lv_obj_set_x(ui_Label29, 42);
     lv_obj_set_y(ui_Label29, 7);
     lv_obj_set_align(ui_Label29, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Label29, "°C");
@@ -512,4 +514,14 @@ void ui_weather_screen_init(void)
     lv_obj_add_event_cb(ui_inclose5, ui_event_inclose5, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_toprqi5, ui_event_toprqi5, LV_EVENT_ALL, NULL);
 
+    /* 天气页日期/星期跟着系统时间走：只换文字内容，字体、坐标、字号全部不动
+       （SquareLine 重新导出会覆盖本文件，重新导出后把这一段再贴回来即可） */
+    time_start_date_task(ui_date, ui_week);       /* 今天   -> ui_week     */
+    time_start_date_task2(ui_Label23);            /* 明天   -> ui_Label23  */
+    time_start_date_task3(ui_Label26);            /* 后天   -> ui_Label26  */
+    time_start_date_task4(ui_Label27);            /* 大后天 -> ui_Label27  */
+    time_start_clock_task2(ui_hour, ui_men);      /* 时/分  -> ui_hour/ui_men */
+
+    /* 天气数据：建 1 秒一次的小图切换定时器（数据由服务器推，见 weather_client.c） */
+    weather_client_init();
 }

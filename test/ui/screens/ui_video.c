@@ -4,12 +4,13 @@
 // Project name: SquareLine_Project
 
 #include "../ui.h"
+#include "../video_player.h"
 
 void ui_video_screen_init(void)
 {
     ui_video = lv_obj_create(NULL);
     lv_obj_clear_flag(ui_video, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
+    
     ui_voidenull = lv_obj_create(ui_video);
     lv_obj_remove_style_all(ui_voidenull);
     lv_obj_set_width(ui_voidenull, 1024);
@@ -60,8 +61,8 @@ void ui_video_screen_init(void)
     lv_obj_set_x(ui_Navigationbar, 0);
     lv_obj_set_y(ui_Navigationbar, 247);
     lv_obj_set_align(ui_Navigationbar, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_Navigationbar, LV_OBJ_FLAG_HIDDEN);     /// Flags
-    lv_obj_clear_flag(ui_Navigationbar, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    //lv_obj_add_flag(ui_Navigationbar, LV_OBJ_FLAG_HIDDEN);     /// Flags
+    //lv_obj_clear_flag(ui_Navigationbar, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_bg_color(ui_Navigationbar, lv_color_hex(0xADADAD), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_Navigationbar, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -175,7 +176,7 @@ void ui_video_screen_init(void)
     lv_obj_set_style_bg_color(ui_Playlist2, lv_color_hex(0xCEC5C5), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_Playlist2, 250, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    lv_obj_add_event_cb(ui_voidenull, ui_event_voidenull, LV_EVENT_ALL, NULL);
+   // lv_obj_add_event_cb(ui_voidenull, ui_event_voidenull, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_inclose2, ui_event_inclose2, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_toprqi2, ui_event_toprqi2, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_instart2, ui_event_instart2, LV_EVENT_ALL, NULL);
@@ -185,4 +186,6 @@ void ui_video_screen_init(void)
     lv_obj_add_event_cb(ui_sound2, ui_event_sound2, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Playlist2, ui_event_Playlist2, LV_EVENT_ALL, NULL);
 
+    /* 视频播放业务：mplayer 控制、进度条、±10 秒、播放列表 */
+    video_player_attach_ui();
 }

@@ -4,6 +4,7 @@
 // Project name: SquareLine_Project
 
 #include "../ui.h"
+#include "../time_utils.h"
 
 void ui_signup_screen_init(void)
 {
@@ -35,6 +36,7 @@ void ui_signup_screen_init(void)
     lv_obj_set_x(ui_userpass, 25);
     lv_obj_set_y(ui_userpass, -8);
     lv_obj_set_align(ui_userpass, LV_ALIGN_CENTER);
+    lv_textarea_set_password_mode(ui_userpass, true);// 密码模式
     if("0123456789" == "") lv_textarea_set_accepted_chars(ui_userpass, NULL);
     else lv_textarea_set_accepted_chars(ui_userpass, "0123456789");
     lv_textarea_set_placeholder_text(ui_userpass, "PassWord");
@@ -61,8 +63,8 @@ void ui_signup_screen_init(void)
     lv_obj_set_x(ui_username, 25);
     lv_obj_set_y(ui_username, -81);
     lv_obj_set_align(ui_username, LV_ALIGN_CENTER);
-    if("0123456789" == "") lv_textarea_set_accepted_chars(ui_username, NULL);
-    else lv_textarea_set_accepted_chars(ui_username, "0123456789");
+    //if("0123456789" == "") lv_textarea_set_accepted_chars(ui_username, NULL);
+    lv_textarea_set_accepted_chars(ui_username,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
     lv_textarea_set_placeholder_text(ui_username, "UserName");
     lv_textarea_set_one_line(ui_username, true);
     lv_obj_set_style_text_font(ui_username, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -145,37 +147,37 @@ void ui_signup_screen_init(void)
     lv_obj_set_y(ui_times, -87);
     lv_obj_set_align(ui_times, LV_ALIGN_CENTER);
     lv_obj_clear_flag(ui_times, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
+    //时间小时
     ui_Label5 = lv_label_create(ui_times);
     lv_obj_set_width(ui_Label5, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Label5, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_Label5, lv_pct(-21));
-    lv_obj_set_y(ui_Label5, lv_pct(-10));
+    lv_obj_set_y(ui_Label5, lv_pct(-12));
     lv_obj_set_align(ui_Label5, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Label5, "13");
     lv_obj_set_style_text_letter_space(ui_Label5, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_line_space(ui_Label5, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label5, &ui_font_Aheiti, LV_PART_MAIN | LV_STATE_DEFAULT);
-
+    lv_obj_set_style_text_font(ui_Label5, &ui_font_heiti180, LV_PART_MAIN | LV_STATE_DEFAULT);
+    //时间分钟
     ui_Label8 = lv_label_create(ui_times);
     lv_obj_set_width(ui_Label8, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Label8, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_Label8, lv_pct(25));
-    lv_obj_set_y(ui_Label8, lv_pct(-9));
+    lv_obj_set_y(ui_Label8, lv_pct(-13));
     lv_obj_set_align(ui_Label8, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Label8, "50");
     lv_obj_set_style_text_letter_space(ui_Label8, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_line_space(ui_Label8, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_Label8, &ui_font_Aheiti, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label8, &ui_font_heiti180, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Label7 = lv_label_create(ui_times);
     lv_obj_set_width(ui_Label7, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Label7, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_Label7, lv_pct(1));
-    lv_obj_set_y(ui_Label7, lv_pct(-15));
+    lv_obj_set_x(ui_Label7, lv_pct(3));
+    lv_obj_set_y(ui_Label7, lv_pct(-17));
     lv_obj_set_align(ui_Label7, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Label7, ":");
-    lv_obj_set_style_text_font(ui_Label7, &ui_font_Aheiti, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Label7, &ui_font_heiti180, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Keyboard1 = lv_keyboard_create(ui_signup);
     lv_obj_set_width(ui_Keyboard1, 743);
@@ -191,5 +193,11 @@ void ui_signup_screen_init(void)
     lv_obj_add_event_cb(ui_logo, ui_event_logo, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_zhuce, ui_event_zhuce, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_signup, ui_event_signup, LV_EVENT_ALL, NULL);
+
+    /* ===== 登录页实时时钟 =====
+     * ui_Label5 -> 小时，ui_Label7 -> ":"，ui_Label8 -> 分钟
+     * 控件全部创建好之后再绑定，每秒自动刷新
+     */
+    time_start_clock_task(ui_Label5, ui_Label8);
 
 }

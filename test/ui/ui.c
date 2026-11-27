@@ -5,6 +5,9 @@
 
 #include "ui.h"
 #include "ui_helpers.h"
+#include "net_client.h"
+#include "chat_client.h"
+#include "weather_client.h"
 
 ///////////////////// VARIABLES ////////////////////
 void zhce_Animation(lv_obj_t * TargetObject, int delay);
@@ -80,6 +83,8 @@ void ui_event_sound(lv_event_t * e);
 lv_obj_t * ui_sound;
 void ui_event_Playlist(lv_event_t * e);
 lv_obj_t * ui_Playlist;
+lv_obj_t * ui_Label25;
+lv_obj_t * ui_Label30;
 
 
 // SCREEN: ui_video
@@ -311,30 +316,128 @@ void ui_event_username(lv_event_t * e)
         _ui_flag_modify(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
     }
 }
+/* ===== 登录页状态提示 =====
+ * 文字用 LVGL 自带的 montserrat_18（纯英文），一定不会缺字
+ */
+static lv_obj_t * s_login_msg = NULL;
+
+static void login_msg_show(const char *text, int is_ok)
+{
+    if(s_login_msg == NULL) {
+        s_login_msg = lv_label_create(ui_signnup);
+        lv_obj_set_width(s_login_msg, LV_SIZE_CONTENT);
+        lv_obj_set_height(s_login_msg, LV_SIZE_CONTENT);
+        lv_obj_set_align(s_login_msg, LV_ALIGN_CENTER);
+        lv_obj_set_x(s_login_msg, 0);
+        lv_obj_set_y(s_login_msg, 132);
+        lv_obj_set_style_text_font(s_login_msg, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_clear_flag(s_login_msg, LV_OBJ_FLAG_CLICKABLE);
+    }
+
+    lv_label_set_text(s_login_msg, text);
+    lv_obj_set_style_text_color(s_login_msg,
+                                is_ok ? lv_color_hex(0x2ECC71) : lv_color_hex(0xFF3333),
+                                LV_PART_MAIN | LV_STATE_DEFAULT);
+}
+
+/* 两个输入框里的文字，空的时候给个空串，免得后面判 NULL */
+static void login_get_input(const char ** user, const char ** pass)
+{
+    *user = lv_textarea_get_text(ui_username);
+    *pass = lv_textarea_get_text(ui_userpass);
+    if(*user == NULL) *user = "";
+    if(*pass == NULL) *pass = "";
+}
+
+/* 点到头像 = 提交注册（注册态下才会露出来） */
 void ui_event_imglogo(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
+        const char * user;
+        const char * pass;
+        char msg[64];
+        int  ret;
+
+        lv_obj_add_flag(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN);
+        login_get_input(&user, &pass);
+
+        if(user[0] == '\0' || pass[0] == '\0') {
+            login_msg_show("INPUT USER AND PASSWORD", 0);
+            lv_refr_now(NULL);
+            return;
+        }
+
+        login_msg_show("REGISTERING...", 1);
+        lv_refr_now(NULL);
+
+        ret = net_register(user, pass, msg, sizeof(msg));
+
+        login_msg_show(msg, ret == 0);
+        lv_refr_now(NULL);
+
+        /* 不管成没成，都退回登录态：账号密码还留着，改个名字就能重来 */
         _ui_flag_modify(ui_logo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
         _ui_flag_modify(ui_zhuce, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
         _ui_flag_modify(ui_Checkbox1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
         _ui_flag_modify(ui_imglogo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
     }
 }
+
+/* 点到"登录" = 校验勾选框 → 连服务器 */
 void ui_event_logo(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
-        _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
+        const char * user;
+        const char * pass;
+        char msg[64];
+        int  ret;
+
+        /* 必须勾上"我确认是本人登录"才能登 */
+        if(!lv_obj_has_state(ui_Checkbox1, LV_STATE_CHECKED)) {
+            login_msg_show("PLEASE CHECK THE BOX", 0);
+            lv_refr_now(NULL);
+            return;
+        }
+
+        lv_obj_add_flag(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN);
+        login_get_input(&user, &pass);
+
+        login_msg_show("CONNECTING...", 1);
+        lv_refr_now(NULL);
+
+        /* 用长连接版登录：登录成功后这条 socket 不关，聊天全程复用它。
+         * 后面的"注册"仍然走一次性的 net_register。 */
+        ret = net_link_open(user, pass, msg, sizeof(msg));
+
+        login_msg_show(msg, ret == 0);
+        lv_refr_now(NULL);
+
+        if(ret == 0) {
+            _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
+        }
+        /* 失败就留在登录页，让用户看提示、重新输入 */
     }
 }
+
+/* 点到"注册" = 先判空，空着就不进注册态，直接提示重新输入 */
 void ui_event_zhuce(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
+        const char * user;
+        const char * pass;
+
+        login_get_input(&user, &pass);
+
+        if(user[0] == '\0' || pass[0] == '\0') {
+            login_msg_show("INPUT USER AND PASSWORD", 0);
+            lv_refr_now(NULL);
+            return;
+        }
+
+        /* 原逻辑：登录/注册按钮、勾选框、头像 一起切换 */
         _ui_flag_modify(ui_Checkbox1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
         _ui_flag_modify(ui_logo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
         _ui_flag_modify(ui_zhuce, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
@@ -346,6 +449,7 @@ void ui_event_Image19(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
+        weather_client_request();      /* 进天气页先向服务器要一份最新缓存 */
         _ui_screen_change(&ui_weather, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_weather_screen_init);
     }
 }
@@ -452,14 +556,14 @@ void ui_event_Playlist(lv_event_t * e)
         _ui_flag_modify(ui_Playlist, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
     }
 }
-void ui_event_voidenull(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t * target = lv_event_get_target(e);
-    if(event_code == LV_EVENT_CLICKED) {
-        _ui_flag_modify(ui_Navigationbar, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
-    }
-}
+// void ui_event_voidenull(lv_event_t * e)
+// {
+//     lv_event_code_t event_code = lv_event_get_code(e);
+//     lv_obj_t * target = lv_event_get_target(e);
+//     if(event_code == LV_EVENT_CLICKED) {
+//         _ui_flag_modify(ui_Navigationbar, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+//     }
+// }
 void ui_event_toprqi2(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
@@ -603,6 +707,10 @@ void ui_event_inclose3(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_CLICKED) {
+        /* 离开聊天页之前，把对话框收起来：
+         * 消息面板/输入框/发送键/键盘藏回去，按钮高亮清掉，
+         * 回到刚进聊天页那种"只剩左边 4 个按钮"的样子 */
+        chat_client_reset();
         _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
     }
 }

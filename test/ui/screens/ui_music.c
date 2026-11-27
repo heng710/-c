@@ -4,6 +4,7 @@
 // Project name: SquareLine_Project
 
 #include "../ui.h"
+#include "../music_player.h"
 
 void ui_music_screen_init(void)
 {
@@ -15,7 +16,7 @@ void ui_music_screen_init(void)
 
     ui_Container1 = lv_obj_create(ui_music);
     lv_obj_remove_style_all(ui_Container1);
-    lv_obj_set_width(ui_Container1, 1024);
+    lv_obj_set_width(ui_Container1, 1034);
     lv_obj_set_height(ui_Container1, 478);
     lv_obj_set_x(ui_Container1, -5);
     lv_obj_set_y(ui_Container1, -60);
@@ -44,7 +45,7 @@ void ui_music_screen_init(void)
     lv_obj_clear_flag(ui_Container3, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_bg_color(ui_Container3, lv_color_hex(0xADADAD), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_Container3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-
+    // ===== 下一首 =====
     ui_inright = lv_img_create(ui_Container3);
     lv_img_set_src(ui_inright, &ui_img_right_png);
     lv_obj_set_width(ui_inright, LV_SIZE_CONTENT);   /// 70
@@ -54,7 +55,7 @@ void ui_music_screen_init(void)
     lv_obj_set_align(ui_inright, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_inright, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
     lv_obj_clear_flag(ui_inright, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
+    // ===== 上一首 =====
     ui_inleft = lv_img_create(ui_Container3);
     lv_img_set_src(ui_inleft, &ui_img_left_png);
     lv_obj_set_width(ui_inleft, LV_SIZE_CONTENT);   /// 70
@@ -64,7 +65,7 @@ void ui_music_screen_init(void)
     lv_obj_set_align(ui_inleft, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_inleft, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
     lv_obj_clear_flag(ui_inleft, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
+    // ===== 播放 =====
     ui_instart = lv_img_create(ui_Container3);
     lv_img_set_src(ui_instart, &ui_img_start_png);
     lv_obj_set_width(ui_instart, LV_SIZE_CONTENT);   /// 70
@@ -74,7 +75,7 @@ void ui_music_screen_init(void)
     lv_obj_set_align(ui_instart, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_instart, LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
     lv_obj_clear_flag(ui_instart, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
+    // ===== 播放列表 =====
     ui_imgplaylist = lv_img_create(ui_Container3);
     lv_img_set_src(ui_imgplaylist, &ui_img_playlist_png);
     lv_obj_set_width(ui_imgplaylist, LV_SIZE_CONTENT);   /// 50
@@ -84,7 +85,7 @@ void ui_music_screen_init(void)
     lv_obj_set_align(ui_imgplaylist, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_imgplaylist, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
     lv_obj_clear_flag(ui_imgplaylist, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
+    // ===== 停止播放 =====
     ui_instop = lv_img_create(ui_Container3);
     lv_img_set_src(ui_instop, &ui_img_stop_png);
     lv_obj_set_width(ui_instop, LV_SIZE_CONTENT);   /// 70
@@ -94,7 +95,7 @@ void ui_music_screen_init(void)
     lv_obj_set_align(ui_instop, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_instop, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
     lv_obj_clear_flag(ui_instop, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
+    // ===== 音量列表 =====
     ui_musiclist = lv_img_create(ui_Container3);
     lv_img_set_src(ui_musiclist, &ui_img_volume_png);
     lv_obj_set_width(ui_musiclist, LV_SIZE_CONTENT);   /// 70
@@ -126,14 +127,14 @@ void ui_music_screen_init(void)
     lv_obj_set_style_bg_opa(ui_Panel1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_color(ui_Panel1, lv_color_hex(0x5C5C5C), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_opa(ui_Panel1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-
+    //进度条
     ui_Progressbar = lv_slider_create(ui_music);
     lv_slider_set_value(ui_Progressbar, 0, LV_ANIM_OFF);
     if(lv_slider_get_mode(ui_Progressbar) == LV_SLIDER_MODE_RANGE) lv_slider_set_left_value(ui_Progressbar, 0, LV_ANIM_OFF);
     lv_obj_set_width(ui_Progressbar, 1021);
     lv_obj_set_height(ui_Progressbar, 15);
     lv_obj_set_x(ui_Progressbar, -1);
-    lv_obj_set_y(ui_Progressbar, 178);
+    lv_obj_set_y(ui_Progressbar, 177);
     lv_obj_set_align(ui_Progressbar, LV_ALIGN_CENTER);
     lv_obj_set_style_bg_color(ui_Progressbar, lv_color_hex(0x918F8F), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_Progressbar, 200, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -143,7 +144,7 @@ void ui_music_screen_init(void)
 
     lv_obj_set_style_bg_color(ui_Progressbar, lv_color_hex(0xAAA7A7), LV_PART_KNOB | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_Progressbar, 255, LV_PART_KNOB | LV_STATE_DEFAULT);
-
+    // ===== 关闭 =====
     ui_inclose = lv_img_create(ui_music);
     lv_img_set_src(ui_inclose, &ui_img_close_png);
     lv_obj_set_width(ui_inclose, LV_SIZE_CONTENT);   /// 40
@@ -172,7 +173,7 @@ void ui_music_screen_init(void)
 
     lv_obj_set_style_bg_color(ui_sound, lv_color_hex(0x8F9293), LV_PART_KNOB | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_sound, 255, LV_PART_KNOB | LV_STATE_DEFAULT);
-
+    // ===== 播放列表 =====
     ui_Playlist = lv_roller_create(ui_music);
     lv_roller_set_options(ui_Playlist,
                           "晴天_周杰伦\n泡沫_邓紫棋\n开始懂了_孙燕姿\n唯一_邓紫棋\n大城小爱_王力宏",
@@ -187,6 +188,24 @@ void ui_music_screen_init(void)
     lv_obj_set_style_text_font(ui_Playlist, &ui_font_gedan, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_color(ui_Playlist, lv_color_hex(0xCEC5C5), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_Playlist, 250, LV_PART_MAIN | LV_STATE_DEFAULT);
+    // ===== 播放歌曲 =====
+    ui_Label25 = lv_label_create(ui_music);
+    lv_obj_set_width(ui_Label25, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label25, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_Label25, 4);
+    lv_obj_set_y(ui_Label25, 65);
+    lv_obj_set_align(ui_Label25, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label25, "晴天");//就是歌播放列表的名字_之前播放的歌曲名字
+    lv_obj_set_style_text_font(ui_Label25, &ui_font_gedan, LV_PART_MAIN | LV_STATE_DEFAULT);
+    // ===== 播放歌曲歌手 =====
+    ui_Label30 = lv_label_create(ui_music);
+    lv_obj_set_width(ui_Label30, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label30, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_Label30, 5);
+    lv_obj_set_y(ui_Label30, 103);
+    lv_obj_set_align(ui_Label30, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label30, "周杰伦");//就是歌播放列表的歌手_之后歌手名字
+    lv_obj_set_style_text_font(ui_Label30, &ui_font_gedan, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_instart, ui_event_instart, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_imgplaylist, ui_event_imgplaylist, LV_EVENT_ALL, NULL);
@@ -196,5 +215,14 @@ void ui_music_screen_init(void)
     lv_obj_add_event_cb(ui_inclose, ui_event_inclose, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_sound, ui_event_sound, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Playlist, ui_event_Playlist, LV_EVENT_ALL, NULL);
+
+    /* ===== 音乐播放功能（mplayer）=====
+     * 这里补上 SquareLine 没做的业务回调：
+     *   ui_instop   -> 播放        ui_instart -> 停止
+     *   ui_inleft   -> 上一首      ui_inright -> 下一首
+     *   ui_Playlist -> 选歌（停止播放，需再点播放）
+     *   ui_Progressbar -> 点击/拖动跳转
+     */
+    music_player_attach_ui();
 
 }

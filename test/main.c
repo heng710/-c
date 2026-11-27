@@ -2,11 +2,15 @@
 #include "lvgl/demos/lv_demos.h"
 #include "lv_drivers/display/fbdev.h"
 #include "lv_drivers/indev/evdev.h"
+#include "ui/music_player.h"
+#include "ui/video_player.h"
+#include <stdio.h>
 #include <unistd.h>
 #include <pthread.h>
 #include <time.h>
 #include <sys/time.h>
 #define DISP_BUF_SIZE (8 * 1024 * 1024)
+
 
 int main(void)
 {
@@ -56,6 +60,22 @@ int main(void)
     // a_example3();
     //img_show();
     ui_init();
+
+    /* 启动 mplayer 后台播放进程（音乐页使用，失败也不影响其它页面） */
+    if(music_player_init() != 0)
+    {
+        printf("music_player_init failed\n");
+    }
+
+    /* 启动视频用的 mplayer（-vo fbdev2，直接画到 /dev/fb0） */
+    if(video_player_init() != 0)
+    {
+        printf("video_player_init failed\n");
+    }
+
+    /* 万一 mplayer 初始化时动过显存，把整个当前页面重画一遍，避免开机黑屏 */
+    lv_obj_invalidate(lv_scr_act());
+
     /*Handle LitlevGL tasks (tickless mode)*/
     while(1) {
         lv_timer_handler();

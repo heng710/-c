@@ -34,7 +34,6 @@ SET(SOURCES screens/ui_signup.c
     images/ui_img_vu_png.c
     images/ui_img_uv_png.c
     images/ui_img_duoyun1_png.c
-    images/ui_img_1_png.c
     images/ui_img_1111_png.c
     images/ui_img_11111_png.c
     images/ui_img_2_png.c
@@ -43,20 +42,21 @@ SET(SOURCES screens/ui_signup.c
     images/ui_img_33333_png.c
     images/ui_img_duoyun1_png.c
     fonts/ui_font_Aheiti.c
+    fonts/ui_font_bodyfont1.c
     fonts/ui_font_cccc.c
     fonts/ui_font_Font1.c
     fonts/ui_font_gedan.c
     fonts/ui_font_handan.c
     fonts/ui_font_hour100.c
     fonts/ui_font_hti.c
+    fonts/ui_font_movefont.c
     fonts/ui_font_mulv.c
     fonts/ui_font_send30.c
     fonts/ui_font_sheshidu.c
+    fonts/ui_font_tailfont4.c
     fonts/ui_font_temp130.c
     fonts/ui_font_weather.c
     fonts/ui_font_zhou.c
-    fonts/ui_font_movefont.c
-    fonts/ui_font_tailfont4.c
-    fonts/ui_font_bodyfont1.c)
+    fonts/ui_font_heiti180.c)
 
 add_library(ui ${SOURCES})
