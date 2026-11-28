@@ -1,3 +1,4 @@
+// video_player.c —— 用 mplayer 播视频（-vo fbdev2 直接画屏）：进度和音量
 #include "video_player.h"
 #include "ui.h"
 #include "music_player.h"

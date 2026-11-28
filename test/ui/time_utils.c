@@ -1,3 +1,4 @@
+// time_utils.c —— 取系统时间/日期字符串，给主页和天气页用
 #include "time_utils.h"
 #include <time.h>
 #include <stdio.h>

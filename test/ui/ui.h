@@ -245,7 +245,6 @@ LV_IMG_DECLARE(ui_img_qingtian_png);    // assets/qingtian.png
 LV_IMG_DECLARE(ui_img_dayu_png);    // assets/yin.png
 LV_IMG_DECLARE(ui_img_leidian_png);    // assets/dayu.png
 
-LV_FONT_DECLARE(ui_font_Aheiti);
 LV_FONT_DECLARE(ui_font_bodyfont1);
 LV_FONT_DECLARE(ui_font_cccc);
 LV_FONT_DECLARE(ui_font_Font1);
@@ -257,7 +256,6 @@ LV_FONT_DECLARE(ui_font_movefont);
 LV_FONT_DECLARE(ui_font_mulv);
 LV_FONT_DECLARE(ui_font_send30);
 LV_FONT_DECLARE(ui_font_sheshidu);
-LV_FONT_DECLARE(ui_font_tailfont4);
 LV_FONT_DECLARE(ui_font_temp130);
 LV_FONT_DECLARE(ui_font_weather);
 LV_FONT_DECLARE(ui_font_zhou);

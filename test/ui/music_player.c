@@ -1,3 +1,4 @@
+// music_player.c —— 用 mplayer 子进程播音乐：播放暂停、切歌、音量、退出
 #include "music_player.h"
 #include "ui.h"
 

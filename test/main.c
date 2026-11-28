@@ -1,7 +1,7 @@
 #include "lvgl/lvgl.h"
-#include "lvgl/demos/lv_demos.h"
 #include "lv_drivers/display/fbdev.h"
 #include "lv_drivers/indev/evdev.h"
+#include "ui/ui.h"          /* ui_init：界面入口 */
 #include "ui/music_player.h"
 #include "ui/video_player.h"
 #include <stdio.h>
@@ -53,12 +53,7 @@ int main(void)
     lv_indev_set_cursor(mouse_indev, cursor_obj);             /*Connect the image  object to the driver*/
 
 
-    /*Create a Demo*/
-    //lv_demo_widgets();
-    // a_example();
-    // a_example2();
-    // a_example3();
-    //img_show();
+    /* 创建界面 */
     ui_init();
 
     /* 启动 mplayer 后台播放进程（音乐页使用，失败也不影响其它页面） */
