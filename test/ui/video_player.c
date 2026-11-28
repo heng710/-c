@@ -577,7 +577,7 @@ static void ev_volume_changed(lv_event_t *e)
         return;
     }
     v = (int)lv_slider_get_value(ui_sound2);
-    mp_cmd("volume %d", v);             /* mplayer 音量 0~100 */
+    mp_cmd("volume %d 1", v);           /* 末尾 1 = 绝对音量：0~100，0 就是静音 */
 }
 
 /*
@@ -755,11 +755,11 @@ void video_player_attach_ui(void)
     lv_slider_set_range(ui_Progressbar2, 0, PROG_MAX);
     lv_slider_set_value(ui_Progressbar2, 0, LV_ANIM_OFF);
 
-    /* 音量条：0~100，默认满音量 */
+    /* 音量条：0~100，默认停在中间 50；最下面 = 0（静音），往上 = 变大 */
     if(ui_sound2 != NULL)
     {
         lv_slider_set_range(ui_sound2, 0, 100);
-        lv_slider_set_value(ui_sound2, 100, LV_ANIM_OFF);
+        lv_slider_set_value(ui_sound2, 50, LV_ANIM_OFF);
     }
 
     ui_refresh_btn();
@@ -973,7 +973,7 @@ void video_player_play(void)
 
     if(ui_sound2 != NULL)
     {
-        mp_cmd("volume %d", (int)lv_slider_get_value(ui_sound2));
+        mp_cmd("volume %d 1", (int)lv_slider_get_value(ui_sound2));
     }
 
     if(!loaded)

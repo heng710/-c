@@ -33,7 +33,7 @@
 #define CONV_MSGS  30
 #define MSG_LEN    128
 
-#define MY_NAME    "zhang"     /* 板子的名字（只用于显示，私聊主要靠 fd） */
+#define MY_NAME    net_link_user()   /* 显示名 = 登录时的账号名（qqq 登进来就显示 qqq） */
 
 /* 你那边的 fd 安排：开发板连上通常是 4，老李 5，小美 6。
  * 如果顺序变了，改这两个数字就行 —— 它决定"收到 fd=N 的私聊时进哪个会话"。 */
@@ -55,6 +55,7 @@ static lv_timer_t  *g_poll_timer = NULL;
 static int          g_inited = 0;
 static int          g_named_fd = -1;   /* 已经为哪条连接做过初始化 */
 static int          g_asked_fd = -1;   /* 已经向哪条连接问过"我是几号" */
+static int          g_declared_fd = -1;/* 已经向哪条连接声明过账号名 */
 static int          g_active   = 0;    /* 用户是不是已经点了某个会话（没点就别连） */
 
 /* 服务器分给我的 fd（服务器连上就发 #4），用来认"自己"的消息 */
@@ -99,6 +100,21 @@ static void ensure_link(void)
     {
         net_link_send_json("whoami");
         g_asked_fd = fd;
+    }
+
+    /* 把登录账号名告诉服务器（"name:qqq"）：以后群聊/私聊回包里
+     * 的 [名字] 就是 qqq，而不是按 fd 猜出来的 zhang。每条连接只发一次。 */
+    if (fd >= 0 && g_declared_fd != fd)
+    {
+        const char *user = net_link_user();
+
+        if (user != NULL && user[0] != '\0')
+        {
+            char nbuf[64];
+            snprintf(nbuf, sizeof(nbuf), "name:%s", user);
+            if (net_link_send_json(nbuf) == 0)
+                g_declared_fd = fd;
+        }
     }
 }
 
@@ -211,11 +227,18 @@ static void hist_add(int idx, const char *text, int mine)
     }
 }
 
-/* 我自己的显示名 —— 和服务器那张默认表一致：
- * 4→zhang、5→laoli、6→xiaomei，再往后 userN。
- * g_my_fd 是服务器连上时发 "#4" 告诉我们的。 */
+/* 我自己的显示名 —— 优先用登录的账号名，其次是旧的 fd 默认表 */
 static void my_name(char *out, size_t len)
 {
+    const char *user = net_link_user();
+
+    /* 登录进来的账号：qqq 登进来就是 qqq，不再是 zhang */
+    if (user != NULL && user[0] != '\0')
+    {
+        snprintf(out, len, "%s", user);
+        return;
+    }
+
     switch (g_my_fd)
     {
         case 4:  snprintf(out, len, "zhang");   return;
@@ -240,7 +263,6 @@ static int conv_of_sender(int fd, const char *name)
 
     if (name != NULL)
     {
-        if (strcmp(name, MY_NAME) == 0)   return CONV_SELF;
         if (strcmp(name, "laoli") == 0)   return CONV_LAOLI;
         if (strcmp(name, "xiaomei") == 0) return CONV_XIAOMEI;
     }

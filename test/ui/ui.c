@@ -340,6 +340,65 @@ static void login_msg_show(const char *text, int is_ok)
                                 LV_PART_MAIN | LV_STATE_DEFAULT);
 }
 
+/* 提示文字清空（切界面时顺手擦掉上一条） */
+static void login_msg_hide(void)
+{
+    if(s_login_msg != NULL) {
+        lv_label_set_text(s_login_msg, "");
+    }
+}
+
+/* ===== 注册态的「返回」按钮 =====
+ * 进注册态时 登录/注册 按钮都收起来了，面板底部留一个「返回」，点了回登录态。
+ * 文字用 ui_font_Font1（里面确实有“返”“回”两个字；ui_font_hti 只有“登录注册账号密码”）。
+ */
+static lv_obj_t * s_btn_back = NULL;
+
+static void login_back_to_normal(void)
+{
+    login_msg_hide();
+    _ui_flag_modify(ui_Checkbox1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    _ui_flag_modify(ui_logo,     LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    _ui_flag_modify(ui_zhuce,    LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+    _ui_flag_modify(ui_imglogo,  LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+
+    if(s_btn_back != NULL) {
+        lv_obj_add_flag(s_btn_back, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+static void login_back_cb(lv_event_t * e)
+{
+    if(lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+    login_back_to_normal();
+}
+
+/* 第一次进注册态时才创建，平时不占资源 */
+static void login_back_show(void)
+{
+    lv_obj_t * label;
+
+    if(s_btn_back == NULL) {
+        s_btn_back = lv_btn_create(ui_signnup);
+        lv_obj_set_size(s_btn_back, 130, 46);
+        lv_obj_align(s_btn_back, LV_ALIGN_CENTER, 0, 132);
+        lv_obj_set_style_bg_color(s_btn_back, lv_color_hex(0x8F9293), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_radius(s_btn_back, 8, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_add_flag(s_btn_back, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_event_cb(s_btn_back, login_back_cb, LV_EVENT_CLICKED, NULL);
+
+        label = lv_label_create(s_btn_back);
+        lv_label_set_text(label, "返回");
+        lv_obj_set_style_text_font(label, &ui_font_Font1, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_center(label);
+    }
+
+    lv_obj_clear_flag(s_btn_back, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(s_btn_back);
+}
+
 /* 两个输入框里的文字，空的时候给个空串，免得后面判 NULL */
 static void login_get_input(const char ** user, const char ** pass)
 {
@@ -373,14 +432,14 @@ void ui_event_imglogo(lv_event_t * e)
 
         ret = net_register(user, pass, msg, sizeof(msg));
 
-        login_msg_show(msg, ret == 0);
+        /* 服务端回的 msg 是 "ok"/"exists"，界面换成人话 */
+        if(ret == 0)       login_msg_show("REGISTER OK, NOW LOGIN", 1);
+        else if(ret == -2) login_msg_show("NAME ALREADY USED", 0);
+        else               login_msg_show(msg, 0);
         lv_refr_now(NULL);
 
         /* 不管成没成，都退回登录态：账号密码还留着，改个名字就能重来 */
-        _ui_flag_modify(ui_logo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_flag_modify(ui_zhuce, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_flag_modify(ui_Checkbox1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
-        _ui_flag_modify(ui_imglogo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        login_back_to_normal();
     }
 }
 
@@ -421,27 +480,33 @@ void ui_event_logo(lv_event_t * e)
     }
 }
 
-/* 点到"注册" = 先判空，空着就不进注册态，直接提示重新输入 */
+/* 点到"注册" = 切到注册态（头像变提交键，注册按钮和登录按钮一起收起来）；
+ * 提交注册后（不管成没成）自动退回登录态，不再判空、不再弹提示。 */
 void ui_event_zhuce(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
-    if(event_code == LV_EVENT_CLICKED) {
-        const char * user;
-        const char * pass;
 
-        login_get_input(&user, &pass);
+    if(event_code != LV_EVENT_CLICKED) {
+        return;
+    }
 
-        if(user[0] == '\0' || pass[0] == '\0') {
-            login_msg_show("INPUT USER AND PASSWORD", 0);
-            lv_refr_now(NULL);
-            return;
-        }
+    lv_obj_add_flag(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN);
+    login_msg_hide();
 
-        /* 原逻辑：登录/注册按钮、勾选框、头像 一起切换 */
-        _ui_flag_modify(ui_Checkbox1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
-        _ui_flag_modify(ui_logo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
-        _ui_flag_modify(ui_zhuce, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
-        _ui_flag_modify(ui_imglogo, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_TOGGLE);
+    if(lv_obj_has_flag(ui_imglogo, LV_OBJ_FLAG_HIDDEN)) {
+        /* —— 进注册态 —— */
+        _ui_flag_modify(ui_Checkbox1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_logo,     LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_zhuce,    LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+        _ui_flag_modify(ui_imglogo,  LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        lv_obj_move_foreground(ui_imglogo);   /* 保证头像在最上层，一定点得到 */
+        login_back_show();                    /* 底部露出「返回」，点它回登录态 */
+    } else {
+        /* —— 回登录态 —— */
+        _ui_flag_modify(ui_Checkbox1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_logo,     LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_zhuce,    LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_REMOVE);
+        _ui_flag_modify(ui_imglogo,  LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
     }
 }
 void ui_event_Image19(lv_event_t * e)

@@ -589,7 +589,8 @@ int net_link_open_raw(void)
     if (fd < 0) return -1;
 
     g_link_fd   = fd;
-    g_link_user[0] = '\0';
+    /* 注意：这里不清 g_link_user —— 掉线重连时还沿用上次登录的账号名，
+     * 聊天里才一直是 qqq，而不是退回 zhang/userN */
     g_link_used = 0;
     g_link_qhead = g_link_qtail = 0;
     g_link_run  = 1;

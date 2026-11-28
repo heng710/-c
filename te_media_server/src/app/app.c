@@ -1,6 +1,7 @@
 // app.c —— 全局变量定义 + 初始化 + 几个发送工具
 #include "app.h"
 #include "../cJSON.h"
+#include "../user/user.h"
 
 // 全局变量在这里定义（别的地方只 extern 引用）
 struct list_head g_users;                              // 账号链表
@@ -9,16 +10,13 @@ int  g_conn[MAX_CONN];                                 // 在线连接 fd
 char g_conn_name[MAX_CONN][24];                        // 每条连接的名字
 int  g_conn_n = 0;                                     // 在线数
 
-// 启动时初始化：链表清空 + 建默认账号 zhang/123
+// 启动时初始化：链表清空 → 读回 accounts.txt → 再塞默认账号 zhang/123
 void app_init(void)
 {
     INIT_LIST_HEAD(&g_users);       // 哨兵 next/prev 指向自己，漏了会段错误
 
-    user_t *u = calloc(1, sizeof(user_t));
-    strcpy(u->name, "zhang");
-    strcpy(u->pwd,  "123");
-    u->fd = -1;                     // 还没人登录
-    list_add_tail(&u->node, &g_users);
+    user_load();                    // 之前注册过的账号（qqq 之类）从这里回来
+    user_seed();                    // 内置 zhang/123，内存里补一条，不写文件
 }
 
 // 发一行文本（调用方自己保证 line 以 '\n' 结尾）

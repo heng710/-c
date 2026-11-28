@@ -37,8 +37,9 @@ void ui_signup_screen_init(void)
     lv_obj_set_y(ui_userpass, -8);
     lv_obj_set_align(ui_userpass, LV_ALIGN_CENTER);
     lv_textarea_set_password_mode(ui_userpass, true);// 密码模式
-    if("0123456789" == "") lv_textarea_set_accepted_chars(ui_userpass, NULL);
-    else lv_textarea_set_accepted_chars(ui_userpass, "0123456789");
+    /* 密码允许字母+数字（原来是纯数字，"qqq" 这种密码根本打不进去） */
+    lv_textarea_set_accepted_chars(ui_userpass,
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
     lv_textarea_set_placeholder_text(ui_userpass, "PassWord");
     lv_textarea_set_one_line(ui_userpass, true);
     lv_obj_set_style_text_font(ui_userpass, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);

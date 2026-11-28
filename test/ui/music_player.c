@@ -23,6 +23,8 @@
 #define UI_TIMER_PERIOD 150                    /* 进度条刷新周期 ms，越小越顺 */
 #define PROG_MAX        1000                   /* 进度条量程 0~1000，比 0~100 平滑 10 倍 */
 #define MUSIC_DEBUG     1                      /* 1 = 打印进度/时长调试日志，调好后改 0 */
+#define VOL_MAX         100                    /* 音量条量程 0~100，和 mplayer 一致 */
+#define VOL_DEFAULT     50                     /* 默认停在中间：50 */
 
 /* mplayer 启动参数
  * 注意 1：这块板子的 MPlayer 1.3.0 不支持 -hr-seek，加了会报 Unknown option 直接退出
@@ -362,6 +364,24 @@ static void ui_timer_cb(lv_timer_t *timer)
 }
 
 /* ================= 事件回调 ================= */
+/*
+ * 音量条 ui_sound：竖着的滑条，值 0 在底部、100 在顶部。
+ *   拖到最下面 -> volume 0 -> 静音；往上拖 -> 声音变大。
+ * 末尾的 1 表示“绝对值”，否则 mplayer 会当成相对增减，永远拖不到 0。
+ */
+static void ev_music_volume(lv_event_t *e)
+{
+    int v;
+
+    if(lv_event_get_code(e) != LV_EVENT_VALUE_CHANGED || ui_sound == NULL)
+    {
+        return;
+    }
+
+    v = (int)lv_slider_get_value(ui_sound);
+    mp_cmd("volume %d 1", v);
+}
+
 static void ev_play_clicked(lv_event_t *e)
 {
     (void)e;
@@ -478,6 +498,14 @@ void music_player_attach_ui(void)
     lv_roller_set_selected(ui_Playlist, 0, LV_ANIM_OFF);
     lv_slider_set_range(ui_Progressbar, 0, PROG_MAX);      /* 量程放大，进度移动才顺滑 */
     lv_slider_set_value(ui_Progressbar, 0, LV_ANIM_OFF);
+
+    /* 音量条：0~100，默认中间 50；最下 = 静音，往上 = 变大 */
+    if(ui_sound != NULL)
+    {
+        lv_slider_set_range(ui_sound, 0, VOL_MAX);
+        lv_slider_set_value(ui_sound, VOL_DEFAULT, LV_ANIM_OFF);
+        lv_obj_add_event_cb(ui_sound, ev_music_volume, LV_EVENT_VALUE_CHANGED, NULL);
+    }
 
     /*
      * 封面图：LVGL 里只有 lv_img 会响应 transform_angle，
@@ -652,6 +680,12 @@ void music_player_play(void)
     if(!loaded)
     {
         mp_cmd("loadfile \"%s\"", g_song_path[g_cur_idx]);
+
+        /* 每首新歌加载后，把滑条当前音量重新推一次（mplayer 换歌会沿用进程音量，这里保险） */
+        if(ui_sound != NULL)
+        {
+            mp_cmd("volume %d 1", (int)lv_slider_get_value(ui_sound));
+        }
 
         pthread_mutex_lock(&g_lock);
         g_loaded  = true;

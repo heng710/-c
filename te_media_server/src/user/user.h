@@ -5,6 +5,8 @@
 #include "../app/app.h"
 
 int  user_add(const char *name, const char *pwd);              // 0 重名 / 1 成功 / -1 非法
+void user_load(void);                                          // 启动时从 accounts.txt 读回账号
+void user_seed(void);                                           // 塞内置账号 zhang/123（不写文件）
 int  user_check(const char *name, const char *pwd);            // 1 密码对 / 0 不对
 void user_bind_fd(const char *name, int fd);                   // 登录成功后记住 fd
 int  user_count(void);                                          // 账号总数（打日志用）
