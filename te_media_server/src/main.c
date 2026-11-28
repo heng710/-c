@@ -5,6 +5,7 @@
 #include "app/app.h"            // 全局变量、user_t、app_init
 #include "client/client.h"      // client_routine
 #include "weather/weather.h"    // 天气模块
+#include "chat/chat.h"          // 离线消息补发线程
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -46,6 +47,9 @@ int main(void)
     // 6. 天气模块：把"发给所有人"的回调交给它，再起后台线程
     weather_set_push_cb(send_line_all);
     weather_start();
+
+    // 6.5 离线消息补发：谁一上线（名字稳定下来）就把存给他的消息推过去
+    chat_offline_worker_start();
 
     // 7. 一直接客，每个客户端一个线程
     while (1)

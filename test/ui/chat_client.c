@@ -29,21 +29,54 @@
 #include <string.h>
 #include <stdint.h>
 
-#define CONV_NUM   4
+#define CONV_NUM   5
 #define CONV_MSGS  30
 #define MSG_LEN    128
 
 #define MY_NAME    net_link_user()   /* 显示名 = 登录时的账号名（qqq 登进来就显示 qqq） */
 
-/* 你那边的 fd 安排：开发板连上通常是 4，老李 5，小美 6。
- * 如果顺序变了，改这两个数字就行 —— 它决定"收到 fd=N 的私聊时进哪个会话"。 */
-#define FD_LAOLI   5
-#define FD_XIAOMEI 6
+/* 两个固定联系人 —— 写的是【账号名】，不是 fd 号。
+ * 服务端现在按名字找连接（to:名字:内容），谁抢到 4 号、5 号 fd 都无所谓。
+ * 对方登录用的账号叫什么，就把这里改成什么。 */
+#define PEER_A_NAME   "laoli"
+#define PEER_B_NAME   "xiaomei"
 
-enum { CONV_LAOLI = 0, CONV_XIAOMEI = 1, CONV_SELF = 2, CONV_GROUP = 3 };
+enum { CONV_LAOLI = 0, CONV_XIAOMEI = 1, CONV_SELF = 2, CONV_GROUP = 3, CONV_STRANGER = 4 };
 
-/* 发送时写在 to: 后面的目标：前两个是 fd 数字，自己用 me，群用 群 */
-static const char *g_conv_target[CONV_NUM] = { "5", "6", "me", "群" };
+/* 发送时写在 to: 后面的目标：两个固定联系人用名字，自己用 me，群用 群，
+ * 陌生人那个位置空着，实际发送时换成 g_stranger 里记住的名字 */
+static const char *g_conv_target[CONV_NUM] = { PEER_A_NAME, PEER_B_NAME, "me", "群", "" };
+
+/* 上次登录用的是哪个账号：换账号要清历史，同账号保留 */
+static char g_last_user[32] = "";
+
+/* 陌生人会话：可能同时有两三个人都是"陌生人"，所以这里记一份名字表。
+ *   g_stranger        最近一个给我发私聊的人（直接回消息就发给他）
+ *   g_stranger_list   出现过的人（最多 4 个，界面上靠气泡前的 [名字] 区分）
+ * 在陌生人会话里输入 to:名字:内容，就能明确发给其中某一个人。 */
+#define STRANGER_MAX 4
+static char g_stranger[24] = "";
+static char g_stranger_list[STRANGER_MAX][24];
+static int  g_stranger_n = 0;
+
+/* 把名字记进陌生人名单（已经有了就不重复加） */
+static void stranger_note(const char *name)
+{
+    int i;
+
+    if (name == NULL || name[0] == '\0') return;
+
+    snprintf(g_stranger, sizeof(g_stranger), "%s", name);
+
+    for (i = 0; i < g_stranger_n; i++)
+        if (strcmp(g_stranger_list[i], name) == 0) return;
+
+    if (g_stranger_n < STRANGER_MAX)
+        snprintf(g_stranger_list[g_stranger_n++], sizeof(g_stranger_list[0]), "%s", name);
+}
+
+/* 陌生人那个按钮（UI 里没有，运行时创建） */
+static lv_obj_t *g_stranger_btn = NULL;
 
 /* 会话历史 */
 static char          g_hist[CONV_NUM][CONV_MSGS][MSG_LEN];
@@ -55,7 +88,6 @@ static lv_timer_t  *g_poll_timer = NULL;
 static int          g_inited = 0;
 static int          g_named_fd = -1;   /* 已经为哪条连接做过初始化 */
 static int          g_asked_fd = -1;   /* 已经向哪条连接问过"我是几号" */
-static int          g_declared_fd = -1;/* 已经向哪条连接声明过账号名 */
 static int          g_active   = 0;    /* 用户是不是已经点了某个会话（没点就别连） */
 
 /* 服务器分给我的 fd（服务器连上就发 #4），用来认"自己"的消息 */
@@ -100,21 +132,6 @@ static void ensure_link(void)
     {
         net_link_send_json("whoami");
         g_asked_fd = fd;
-    }
-
-    /* 把登录账号名告诉服务器（"name:qqq"）：以后群聊/私聊回包里
-     * 的 [名字] 就是 qqq，而不是按 fd 猜出来的 zhang。每条连接只发一次。 */
-    if (fd >= 0 && g_declared_fd != fd)
-    {
-        const char *user = net_link_user();
-
-        if (user != NULL && user[0] != '\0')
-        {
-            char nbuf[64];
-            snprintf(nbuf, sizeof(nbuf), "name:%s", user);
-            if (net_link_send_json(nbuf) == 0)
-                g_declared_fd = fd;
-        }
     }
 }
 
@@ -251,8 +268,11 @@ static void my_name(char *out, size_t len)
     }
 }
 
-/* 私聊进来时，按发送者是谁归到对应会话：
- * 先认"是不是自己"，再看名字（zhang/laoli/xiaomei），都不认识就丢群聊 */
+/* 私聊进来时，按发送者的【名字】归到对应会话：
+ *   自己的账号名 -> 自己
+ *   laoli / xiaomei -> 那两个固定联系人
+ *   其它任何名字 -> 陌生人（专门有个会话接）
+ */
 static int conv_of_sender(int fd, const char *name)
 {
     char me[24];
@@ -260,18 +280,15 @@ static int conv_of_sender(int fd, const char *name)
     my_name(me, sizeof(me));
 
     if (me[0] != '\0' && name != NULL && strcmp(name, me) == 0) return CONV_SELF;
+    if (fd >= 0 && fd == g_my_fd)                               return CONV_SELF;
 
-    if (name != NULL)
+    if (name != NULL && name[0] != '\0')
     {
-        if (strcmp(name, "laoli") == 0)   return CONV_LAOLI;
-        if (strcmp(name, "xiaomei") == 0) return CONV_XIAOMEI;
+        if (strcmp(name, PEER_A_NAME) == 0) return CONV_LAOLI;
+        if (strcmp(name, PEER_B_NAME) == 0) return CONV_XIAOMEI;
     }
 
-    if (fd >= 0 && fd == g_my_fd) return CONV_SELF;
-    if (fd == FD_LAOLI)          return CONV_LAOLI;
-    if (fd == FD_XIAOMEI)        return CONV_XIAOMEI;
-
-    return CONV_GROUP;                     /* 认不出：当群聊显示，总比丢了强 */
+    return CONV_STRANGER;                  /* 不认识的人：扔进陌生人会话 */
 }
 
 
@@ -387,6 +404,10 @@ static void handle_incoming(const char *line)
     if (strcmp(target, "群") == 0) idx = CONV_GROUP;
     else                          idx = conv_of_sender(fd, name);
 
+    /* 陌生人会话记住是谁发来的，回头在这个会话里回消息才有目标 */
+    if (idx == CONV_STRANGER && name[0] != '\0')
+        stranger_note(name);
+
     /* 自己发自己的回显：就靠这一条显示（左边 [zhang] xxx），
      * 本地不再另记一条，所以不会重复 */
 
@@ -451,6 +472,22 @@ static void on_conv_click(lv_event_t *e)
     lv_obj_clear_flag(ui_TextArea3, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(ui_Button2,   LV_OBJ_FLAG_HIDDEN);
 
+    /* 陌生人会话：输入框里提示现在默认发给谁、怎么换人（英文提示，字库才显示得出来） */
+    if (idx == CONV_STRANGER)
+    {
+        char ph[64];
+
+        if (g_stranger[0] != '\0')
+            snprintf(ph, sizeof(ph), "TO %s   (switch: to:name:text)", g_stranger);
+        else
+            snprintf(ph, sizeof(ph), "waiting for someone");
+        lv_textarea_set_placeholder_text(ui_TextArea3, ph);
+    }
+    else
+    {
+        lv_textarea_set_placeholder_text(ui_TextArea3, "");
+    }
+
     conv_rebuild();
 }
 
@@ -459,6 +496,7 @@ static void on_conv_click(lv_event_t *e)
 static void on_send_click(lv_event_t *e)
 {
     const char *text;
+    const char *target;
     char        line[MSG_LEN + 40];
 
     if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
@@ -467,10 +505,44 @@ static void on_send_click(lv_event_t *e)
     text = lv_textarea_get_text(ui_TextArea3);
     if (text == NULL || text[0] == '\0') return;
 
+    /* 陌生人会话：可能同时有两三个人都是陌生人，所以给两种写法
+     *   直接打内容        → 发给"最近一个给我发私聊的人"（g_stranger）
+     *   to:名字:内容      → 明确发给其中某一个人（对方的名字就是气泡前面 [名字] 里那个）
+     * 指定了名字之后，g_stranger 也跟着切成这个人，接着直接打字就是发给他的 */
+    if (g_cur == CONV_STRANGER)
+    {
+        if (strncmp(text, "to:", 3) == 0)
+        {
+            const char *name_end = strchr(text + 3, ':');
+
+            if (name_end == NULL || name_end == text + 3 || name_end[1] == '\0')
+            {
+                hist_add(CONV_STRANGER, "[USE  to:NAME:TEXT]", 0);
+                lv_textarea_set_text(ui_TextArea3, "");
+                return;
+            }
+            snprintf(g_stranger, sizeof(g_stranger), "%.*s",
+                     (int)(name_end - (text + 3)), text + 3);
+            text = name_end + 1;                    /* 剩下的才是正文 */
+        }
+
+        if (g_stranger[0] == '\0')
+        {
+            hist_add(CONV_STRANGER, "[NO ONE HERE YET]", 0);
+            lv_textarea_set_text(ui_TextArea3, "");
+            return;
+        }
+        target = g_stranger;
+    }
+    else
+    {
+        target = g_conv_target[g_cur];
+    }
+
     ensure_link();
 
     /* 内容里的 '|' 会打乱服务器回包的拆段，直接换掉 */
-    snprintf(line, sizeof(line), "to:%s:%s", g_conv_target[g_cur], text);
+    snprintf(line, sizeof(line), "to:%s:%s", target, text);
     {
         char *bad = strchr(line, '|');
         while (bad != NULL) { *bad = '/'; bad = strchr(bad + 1, '|'); }
@@ -526,6 +598,36 @@ static void on_poll_timer(lv_timer_t *t)
 /* =========================================================================
  * 初始化
  * ========================================================================= */
+
+/* 第 5 个会话：陌生人。
+ * UI 里只有 4 个按钮（老李/小美/自己/饭醉团伙），这个按钮运行时补出来，
+ * 排在「饭醉团伙」下面一格。
+ * 文字用图片 ui_img_stranger_png：脚本按黑体(SimHei)渲染，
+ * 字高 41px，和上面那排按钮用的 ui_font_mulv 一样大（那套字体里没有"人"字，
+ * 所以没法直接写中文，只能走图片）。 */
+static void stranger_btn_create(void)
+{
+    lv_obj_t *img;
+
+    if (g_stranger_btn != NULL) return;
+
+    g_stranger_btn = lv_btn_create(ui_chat1);
+    lv_obj_set_width(g_stranger_btn, 215);
+    lv_obj_set_height(g_stranger_btn, 50);
+    lv_obj_set_x(g_stranger_btn, 4);
+    lv_obj_set_y(g_stranger_btn, 90);
+    lv_obj_set_align(g_stranger_btn, LV_ALIGN_CENTER);
+    lv_obj_clear_flag(g_stranger_btn, LV_OBJ_FLAG_SCROLLABLE);
+
+    img = lv_img_create(g_stranger_btn);
+    lv_img_set_src(img, &ui_img_stranger_png);
+    lv_obj_center(img);
+    lv_obj_clear_flag(img, LV_OBJ_FLAG_CLICKABLE);   /* 别挡住按钮的点击 */
+
+    lv_obj_add_event_cb(g_stranger_btn, on_conv_click, LV_EVENT_CLICKED,
+                        (void *)(intptr_t)CONV_STRANGER);
+}
+
 void chat_client_init(void)
 {
     int i;
@@ -533,10 +635,13 @@ void chat_client_init(void)
     if (g_inited) return;
     g_inited = 1;
 
+    stranger_btn_create();
+
     g_btn[CONV_LAOLI]   = ui_libotton;
     g_btn[CONV_XIAOMEI] = ui_meibotton;
     g_btn[CONV_SELF]    = ui_mybutton;
     g_btn[CONV_GROUP]   = ui_group;
+    g_btn[CONV_STRANGER]= g_stranger_btn;
 
     for (i = 0; i < CONV_NUM; i++)
         g_btn_bg[i] = lv_obj_get_style_bg_color(g_btn[i], LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -601,4 +706,52 @@ void chat_client_reset(void)
     lv_obj_add_flag(ui_TextArea3, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_Button2,   LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_Keyboard2, LV_OBJ_FLAG_HIDDEN);
+}
+
+
+/* =========================================================================
+ * 退出账号（主页点 × → 回登录页）
+ * -------------------------------------------------------------------------
+ * 只清"运行时"的东西（fd 号、连接标记、面板），**历史消息保留**：
+ * 待会儿要是还用同一个账号登录，聊天记录接着看；
+ * 换成别的账号再登录，chat_client_on_login() 会把它清掉。
+ * ========================================================================= */
+void chat_client_logout(void)
+{
+    g_my_fd    = -1;
+    g_named_fd = -1;
+    g_asked_fd = -1;
+    g_active   = 0;          /* 没进聊天页就别去连服务器 */
+
+    g_stranger[0] = '\0';
+    g_stranger_n  = 0;
+
+    chat_client_reset();
+}
+
+/* =========================================================================
+ * 登录成功后调一次：判断换没换账号
+ * -------------------------------------------------------------------------
+ * 同一个账号再登（qqq → qqq）：历史保留，进来还能看到之前的聊天。
+ * 换了个账号（qqq → zhang）：全部清空，陌生人名单也清，
+ *                           新账号从干净的一片开始。
+ * ========================================================================= */
+void chat_client_on_login(const char *user)
+{
+    if (user == NULL) user = "";
+
+    if (strcmp(g_last_user, user) != 0)
+    {
+        int i;
+
+        for (i = 0; i < CONV_NUM; i++)
+            g_hist_n[i] = 0;
+
+        g_stranger[0] = '\0';
+        g_stranger_n  = 0;
+
+        snprintf(g_last_user, sizeof(g_last_user), "%s", user);
+    }
+
+    g_active = 0;            /* 等用户真进聊天页、点了会话再连 */
 }

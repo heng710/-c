@@ -105,4 +105,7 @@ const char *net_link_user(void);
 /* 主动断开长连接 */
 void net_link_close(void);
 
+/* 退出账号：断开长连接 + 清掉登录名（主页点 × 回登录页时用） */
+void net_link_logout(void);
+
 #endif

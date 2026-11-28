@@ -203,6 +203,9 @@ void ui_event_inclose5(lv_event_t * e);
 extern lv_obj_t * ui_inclose5;
 extern lv_obj_t * ui____initial_actions0;
 
+/* 自定义（非 SquareLine 生成）：主页点 × 退出账号，回登录页 */
+void ui_logout_to_login(void);
+
 
 LV_IMG_DECLARE(ui_img_1_png);    // assets/1.png
 LV_IMG_DECLARE(ui_img_33333_png);    // assets/33333.png
@@ -222,6 +225,7 @@ LV_IMG_DECLARE(ui_img_start_png);    // assets/start.png
 LV_IMG_DECLARE(ui_img_stop_png);    // assets/stop.png
 LV_IMG_DECLARE(ui_img_volume_png);    // assets/Volume.png
 LV_IMG_DECLARE(ui_img_close_png);    // assets/close.png
+LV_IMG_DECLARE(ui_img_stranger_png); // 脚本生成：黑体"陌生人"（字高和按钮文字一致）
 LV_IMG_DECLARE(ui_img_option_png);    // assets/Option.png
 LV_IMG_DECLARE(ui_img_duoyun_png);    // assets/duoyun.png
 LV_IMG_DECLARE(ui_img_humidity_png);    // assets/Humidity.png

@@ -38,13 +38,16 @@ void handle_line(int fd, const char *line)
         }
 
         // 要天气：weather → 立刻回缓存
+        // 这一条同时也是"你是不是开发板"的判据：能问天气的只有那块板子
         if (strcmp(line, "weather") == 0)
         {
+            conn_mark_board(fd);        // 板子不占 laoli/xiaomei 的名字位
             weather_request(fd);
             return;
         }
 
         // 剩下的都当聊天：to:目标:内容
+        // 离线消息/群聊补发交给 chat 的后台线程去做（人一上线就推，不用等他先说话）
         handle_plain_chat(fd, line);
         return;
     }
@@ -69,13 +72,24 @@ void handle_line(int fd, const char *line)
             u->valuestring && p->valuestring)
         {
             ok = user_check(u->valuestring, p->valuestring);
-            if (ok) user_bind_fd(u->valuestring, fd);
+            if (ok)
+            {
+                user_bind_fd(u->valuestring, fd);
+                conn_set_name(fd, u->valuestring);   // 登录过了就按账号名显示
+                conn_login(fd);                      // 把账号名接上，名字位重排
+            }
 
             printf("登录  用户=%-10s 密码=%-10s 结果=%s\n",
                    u->valuestring, p->valuestring, ok ? "通过" : "拒绝");
         }
 
         send_reply(fd, "login_ack", ok, ok ? "ok" : "user or password error");
+
+        /* 登录成功 → 把这个账号的离线消息补发过去。
+         * 必须放在 login_ack 之后：客户端要先读到这条 JSON 应答，才不会被
+         * 后面那几行聊天消息顶掉（板子的 net_link_open 只等一条应答）。 */
+        if (ok)
+            offline_flush(fd, u->valuestring);
     }
     // ---- 注册 ----
     else if (strcmp(type->valuestring, "reg") == 0)

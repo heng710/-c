@@ -5,6 +5,42 @@
 
 #include "../ui.h"
 
+/* 右上角 ×：退出账号回登录页（切账号用）。
+ * 和音乐/视频/聊天/游戏/天气那几个页 top bar 上的 × 是同一个图标、同一个位置，
+ * 做的事情不一样：那些是"回主页"，这个是"断服务器 + 清聊天 + 回登录页"。 */
+static void home_close_cb(lv_event_t * e)
+{
+    if(lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+
+    ui_logout_to_login();
+}
+
+/* 顶部条：和音乐/视频/聊天/天气页一样——平时藏着，
+ * 手指碰一下屏幕最上面那条（50 高的热区）它才连同 × 一起浮出来，
+ * 点在别处（失焦）又收回去。 */
+static lv_obj_t * s_home_panel = NULL;
+static lv_obj_t * s_home_close = NULL;
+
+static void home_topbar_cb(lv_event_t * e)
+{
+    lv_event_code_t code = lv_event_get_code(e);
+
+    if(s_home_panel == NULL || s_home_close == NULL) {
+        return;
+    }
+
+    if(code == LV_EVENT_FOCUSED) {
+        lv_obj_clear_flag(s_home_panel, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_clear_flag(s_home_close, LV_OBJ_FLAG_HIDDEN);
+    }
+    if(code == LV_EVENT_DEFOCUSED) {
+        lv_obj_add_flag(s_home_panel, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(s_home_close, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
 void ui_home_screen_init(void)
 {
     ui_home = lv_obj_create(NULL);
@@ -75,5 +111,55 @@ void ui_home_screen_init(void)
     lv_obj_add_event_cb(ui_Image21, ui_event_Image21, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Image22, ui_event_Image22, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Image1, ui_event_Image1, LV_EVENT_ALL, NULL);
+
+    /* ---- 顶部条 + 右上角 ×（退出账号）----
+     * 结构和尺寸直接照抄 ui_weather.c 里的 ui_toprqi5 / ui_Panel6 / ui_inclose5：
+     * 平时都藏着，手指碰一下最上面那条（FOCUSED）才浮出来，点到别处（DEFOCUSED）收回去。
+     * 只把 × 的事件内容改了：别的页是"回主页"，这里是"断服务器 + 清聊天 + 回登录页"。 */
+    {
+        lv_obj_t * bar   = lv_obj_create(ui_home);      /* 顶部 50 高的透明热区 */
+        lv_obj_t * panel = lv_obj_create(bar);          /* 灰底条 */
+        lv_obj_t * close = lv_img_create(bar);          /* 右上角 × */
+
+        lv_obj_remove_style_all(bar);
+        lv_obj_set_width(bar, 1024);
+        lv_obj_set_height(bar, 50);
+        lv_obj_set_x(bar, 1);
+        lv_obj_set_y(bar, -274);
+        lv_obj_set_align(bar, LV_ALIGN_CENTER);
+        lv_obj_clear_flag(bar, LV_OBJ_FLAG_SCROLLABLE);
+
+        lv_obj_set_width(panel, 1037);
+        lv_obj_set_height(panel, 43);
+        lv_obj_set_x(panel, -5);
+        lv_obj_set_y(panel, -5);
+        lv_obj_set_align(panel, LV_ALIGN_CENTER);
+        lv_obj_add_flag(panel, LV_OBJ_FLAG_HIDDEN);     /// Flags
+        lv_obj_clear_flag(panel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+        lv_obj_clear_flag(panel, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_style_bg_color(panel, lv_color_hex(0x5C5C5C), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_bg_opa(panel, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_border_color(panel, lv_color_hex(0x5C5C5C), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_border_opa(panel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(panel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_border_side(panel, LV_BORDER_SIDE_FULL, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_outline_width(panel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_outline_pad(panel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+        lv_img_set_src(close, &ui_img_close_png);
+        lv_obj_set_width(close, LV_SIZE_CONTENT);   /// 40
+        lv_obj_set_height(close, LV_SIZE_CONTENT);    /// 40
+        lv_obj_set_x(close, 487);
+        lv_obj_set_y(close, -3);
+        lv_obj_set_align(close, LV_ALIGN_CENTER);
+        lv_obj_add_flag(close, LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
+        lv_obj_clear_flag(close, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+        s_home_panel = panel;
+        s_home_close = close;
+
+        lv_obj_add_event_cb(close, home_close_cb, LV_EVENT_ALL, NULL);
+        lv_obj_add_event_cb(bar,   home_topbar_cb, LV_EVENT_ALL, NULL);
+    }
 
 }

@@ -10,4 +10,10 @@ void chat_client_init(void);
  * 恢复到刚进聊天页那个"只剩左边 4 个按钮"的样子（历史记录还留着）。 */
 void chat_client_reset(void);
 
+/* 退出账号（回登录页）时调用：清运行状态，历史先留着（同账号再登能接着看） */
+void chat_client_logout(void);
+
+/* 登录成功后调一次：换账号就清空历史和陌生人名单，同账号保留 */
+void chat_client_on_login(const char *user);
+
 #endif

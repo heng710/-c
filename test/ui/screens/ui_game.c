@@ -5,8 +5,346 @@
 
 #include "../ui.h"
 
+/* =========================================================================
+ * 井字棋页面（开发板这一侧全部写在这个文件里）
+ * -------------------------------------------------------------------------
+ * 两种模式：
+ *   1) 人机对战 —— 你执 X（蓝方）先手，机器执 O（红方），落子后立刻用 minimax 算最优应手
+ *   2) 双人对战 —— 只有一块板子，所以是"同屏轮流"：一个人下 X（蓝方），下一个人下 O（红方），
+ *                  交替点在屏幕上完成，不需要第二台设备
+ *
+ * 颜色：X = 蓝方（深蓝线），O = 红方（暗红圈），棋子颜色和状态文字是对应的。
+ * 状态文字：人机模式说"轮到你 / 轮到机器"、"你赢了 / 机器赢了"；
+ *          双人模式说"轮到蓝方 / 轮到红方"、"蓝方胜利 / 红方胜利"；满盘是"平局"。
+ *
+ * 状态：g_board[9] 记每格是谁的（0 空 / 1 X / 2 O），g_turn 记该谁下，
+ *       g_over 一置 1 就整盘冻住，直到点「重新开始」或换模式。
+ * 画棋子：X 用两根 lv_line 交叉画，O 用一个圆角边框的圆对象画
+ *         （这样不依赖字体里有没有大号的 X / O 字形）。
+ * 字体：中文用 ui_font_weather（全字库，人机对战/双人对战/重新开始/返回聊天
+ *       /轮到 X 下棋/赢了/平局 这些字它都有）。
+ * ========================================================================= */
+
+#define G_N        9
+#define G_EMPTY    0
+#define G_X        1
+#define G_O        2
+
+#define G_CELL_W   200
+#define G_CELL_H   150
+#define G_GAP      10
+
+#define G_MODE_AI  1        /* 人机对战 */
+#define G_MODE_PVP 2        /* 双人对战（同屏轮流） */
+
+static lv_obj_t   *g_cell[G_N];        /* 9 个格子按钮 */
+static lv_obj_t   *g_mark[G_N];        /* 格子里的棋子（换局时整个删掉） */
+static int         g_board[G_N];
+static int         g_turn   = G_X;
+static int         g_over   = 0;
+static int         g_mode   = G_MODE_AI;
+static lv_obj_t   *g_status = NULL;    /* 右边"轮到 X 下棋"那块 */
+
+/* 画 X 的两根线要一直存在（lv_line 的点数组不能是栈上的临时变量） */
+static lv_point_t  g_xp[G_N][2][2];
+
+
+/* ========================= 规则 ========================= */
+
+/* 返回赢家：0 没人赢 / 1 X / 2 O */
+static int game_winner(void)
+{
+    static const int line[8][3] = {
+        {0,1,2}, {3,4,5}, {6,7,8},     /* 横 */
+        {0,3,6}, {1,4,7}, {2,5,8},     /* 竖 */
+        {0,4,8}, {2,4,6}               /* 斜 */
+    };
+    int i;
+
+    for (i = 0; i < 8; i++)
+    {
+        int a = g_board[line[i][0]], b = g_board[line[i][1]], c = g_board[line[i][2]];
+
+        if (a != G_EMPTY && a == b && b == c) return a;
+    }
+    return 0;
+}
+
+static int game_full(void)
+{
+    int i;
+
+    for (i = 0; i < G_N; i++)
+        if (g_board[i] == G_EMPTY) return 0;
+    return 1;
+}
+
+/* 右上角状态文字：现在轮谁下 / 谁赢了 / 平局
+ *   —— 人机对战：你是蓝方(X)，电脑是红方(O)，说法用"你 / 机器"
+ *   —— 双人对战：一律说"蓝方 / 红方"
+ * 每盘结束写清是哪一方胜利，"平局"单独说。 */
+static void game_show_status(void)
+{
+    int w  = game_winner();
+    int ai = (g_mode == G_MODE_AI);
+
+    if (g_status == NULL) return;
+
+    if (w == G_X || w == G_O)
+    {
+        if (ai) lv_label_set_text(g_status, (w == G_X) ? "你赢了" : "机器赢了");
+        else    lv_label_set_text(g_status, (w == G_X) ? "蓝方胜利" : "红方胜利");
+    }
+    else if (game_full())
+    {
+        lv_label_set_text(g_status, "平局");
+    }
+    else if (g_turn == G_X)
+    {
+        lv_label_set_text(g_status, ai ? "轮到你下棋" : "轮到蓝方下棋");
+    }
+    else
+    {
+        lv_label_set_text(g_status, ai ? "轮到机器下棋" : "轮到红方下棋");
+    }
+
+    lv_obj_align(g_status, LV_ALIGN_CENTER, 340, -190);
+}
+
+
+/* ========================= 画棋子 ========================= */
+
+/* 在格子 i 里画出 who 的棋子（X 两根线交叉 / O 一个圆圈） */
+static void game_draw_mark(int i, int who)
+{
+    lv_obj_t *box;
+
+    if (g_mark[i] != NULL)
+    {
+        lv_obj_del(g_mark[i]);
+        g_mark[i] = NULL;
+    }
+
+    /* 一个 110x110 的透明容器居中，里面的图形都在它自己的坐标里画 */
+    box = lv_obj_create(g_cell[i]);
+    lv_obj_remove_style_all(box);
+    lv_obj_set_size(box, 110, 110);
+    lv_obj_clear_flag(box, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_clear_flag(box, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_align(box, LV_ALIGN_CENTER, 0, 0);
+    g_mark[i] = box;
+
+    if (who == G_X)
+    {
+        lv_obj_t *l1 = lv_line_create(box);
+        lv_obj_t *l2 = lv_line_create(box);
+
+        g_xp[i][0][0].x = 12;  g_xp[i][0][0].y = 12;
+        g_xp[i][0][1].x = 98;  g_xp[i][0][1].y = 98;
+        g_xp[i][1][0].x = 98;  g_xp[i][1][0].y = 12;
+        g_xp[i][1][1].x = 12;  g_xp[i][1][1].y = 98;
+
+        lv_line_set_points(l1, g_xp[i][0], 2);
+        lv_line_set_points(l2, g_xp[i][1], 2);
+
+        lv_obj_set_style_line_width(l1, 12, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_line_width(l2, 12, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_line_color(l1, lv_color_hex(0x1565C0), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_line_color(l2, lv_color_hex(0x1565C0), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_line_rounded(l1, true, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_line_rounded(l2, true, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_pos(l1, 0, 0);
+        lv_obj_set_pos(l2, 0, 0);
+        lv_obj_clear_flag(l1, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_clear_flag(l2, LV_OBJ_FLAG_CLICKABLE);
+    }
+    else
+    {
+        lv_obj_t *ring = lv_obj_create(box);
+
+        lv_obj_remove_style_all(ring);
+        lv_obj_set_size(ring, 96, 96);
+        lv_obj_align(ring, LV_ALIGN_CENTER, 0, 0);
+        lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_bg_opa(ring, LV_OPA_TRANSP, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(ring, 12, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_border_color(ring, lv_color_hex(0xC62828), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_clear_flag(ring, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_clear_flag(ring, LV_OBJ_FLAG_CLICKABLE);
+    }
+}
+
+
+/* ========================= 落子 / 人机 ========================= */
+
+/* 真的把棋子放上去，然后换手、判胜负 */
+static void game_place(int i, int who)
+{
+    if (g_over || i < 0 || i >= G_N || g_board[i] != G_EMPTY) return;
+
+    g_board[i] = who;
+    game_draw_mark(i, who);
+
+    if (game_winner() != 0 || game_full())
+    {
+        g_over = 1;
+    }
+    else
+    {
+        g_turn = (who == G_X) ? G_O : G_X;
+    }
+
+    game_show_status();
+}
+
+/* minimax：O（电脑）要最大化，X（人）要最小化，越早赢分越高 */
+static int game_mm(int ai_turn, int depth)
+{
+    int w = game_winner();
+    int i, best, sc;
+
+    if (w == G_O) return 10 - depth;
+    if (w == G_X) return depth - 10;
+    if (game_full()) return 0;
+
+    best = ai_turn ? -100 : 100;
+
+    for (i = 0; i < G_N; i++)
+    {
+        if (g_board[i] != G_EMPTY) continue;
+
+        g_board[i] = ai_turn ? G_O : G_X;
+        sc = game_mm(!ai_turn, depth + 1);
+        g_board[i] = G_EMPTY;
+
+        if (ai_turn) { if (sc > best) best = sc; }
+        else         { if (sc < best) best = sc; }
+    }
+    return best;
+}
+
+static void game_ai_move(void)
+{
+    int i, best = -100, pick = -1;
+
+    for (i = 0; i < G_N; i++)
+    {
+        int sc;
+
+        if (g_board[i] != G_EMPTY) continue;
+
+        g_board[i] = G_O;
+        sc = game_mm(0, 0);
+        g_board[i] = G_EMPTY;
+
+        if (sc > best) { best = sc; pick = i; }
+    }
+
+    if (pick >= 0) game_place(pick, G_O);
+}
+
+
+/* ========================= 重开 ========================= */
+
+static void game_reset(void)
+{
+    int i;
+
+    for (i = 0; i < G_N; i++)
+    {
+        g_board[i] = G_EMPTY;
+        if (g_mark[i] != NULL)
+        {
+            lv_obj_del(g_mark[i]);
+            g_mark[i] = NULL;
+        }
+    }
+
+    g_turn = G_X;          /* 不管哪种模式，都是 X 先手（人机里 X 就是你） */
+    g_over = 0;
+
+    game_show_status();
+}
+
+
+/* ========================= 回调 ========================= */
+
+/* 点格子 */
+static void ui_game_cell_cb(lv_event_t *e)
+{
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+    if (g_over || i < 0 || i >= G_N) return;
+    if (g_board[i] != G_EMPTY) return;
+
+    /* 人机模式下，只有你（X）的回合能点；轮不到你就当没点着 */
+    if (g_mode == G_MODE_AI && g_turn != G_X) return;
+
+    game_place(i, g_turn);
+
+    if (!g_over && g_mode == G_MODE_AI && g_turn == G_O)
+        game_ai_move();
+}
+
+/* 人机对战 / 双人对战 */
+static void ui_game_mode_cb(lv_event_t *e)
+{
+    int mode = (int)(intptr_t)lv_event_get_user_data(e);
+
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+
+    g_mode = mode;
+    game_reset();
+}
+
+/* 重新开始：保持当前模式，清盘重下 */
+static void ui_game_restart_cb(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+    game_reset();
+}
+
+/* 返回聊天 */
+static void ui_game_back_cb(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+    _ui_screen_change(&ui_chat, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_chat_screen_init);
+}
+
+
+/* ========================= 建界面 ========================= */
+
+/* 右边那个蓝按钮：文字用 ui_font_weather，白字 */
+static lv_obj_t *game_btn(lv_obj_t *parent, const char *txt, int x, int y,
+                          int w, int h, lv_event_cb_t cb, int mode)
+{
+    lv_obj_t *btn = lv_btn_create(parent);
+
+    lv_obj_set_size(btn, w, h);
+    lv_obj_set_pos(btn, x, y);
+    lv_obj_set_style_bg_color(btn, lv_color_hex(0x2F7DE1), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(btn, 12, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(btn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(btn, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(btn, &ui_font_weather, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_clear_flag(btn, LV_OBJ_FLAG_SCROLLABLE);
+
+    lv_obj_t *label = lv_label_create(btn);
+
+    lv_label_set_text(label, txt);
+    lv_obj_center(label);
+
+    lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, (void *)(intptr_t)mode);
+
+    return btn;
+}
+
 void ui_game_screen_init(void)
 {
+    int i;
+
     ui_game = lv_obj_create(NULL);
     lv_obj_clear_flag(ui_game, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
@@ -49,4 +387,74 @@ void ui_game_screen_init(void)
     lv_obj_add_event_cb(ui_inclose4, ui_event_inclose4, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_toprqi4, ui_event_toprqi4, LV_EVENT_ALL, NULL);
 
+    /* ---------------- 棋盘：620x470 的白底面板，里面 9 个 200x150 的格子 ---------------- */
+    lv_obj_t *board = lv_obj_create(ui_game);
+
+    lv_obj_set_size(board, 3 * G_CELL_W + 2 * G_GAP, 3 * G_CELL_H + 2 * G_GAP);
+    lv_obj_align(board, LV_ALIGN_CENTER, -162, -5);
+    lv_obj_set_style_bg_color(board, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(board, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(board, 14, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(board, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(board, lv_color_hex(0xC8D4E3), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_all(board, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(board, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_opa(board, 40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_clear_flag(board, LV_OBJ_FLAG_SCROLLABLE);
+
+    for (i = 0; i < G_N; i++)
+    {
+        lv_obj_t *c = lv_btn_create(board);
+
+        g_board[i] = G_EMPTY;
+        g_mark[i]  = NULL;
+
+        lv_obj_set_size(c, G_CELL_W, G_CELL_H);
+        lv_obj_set_pos(c, (i % 3) * (G_CELL_W + G_GAP), (i / 3) * (G_CELL_H + G_GAP));
+        lv_obj_set_style_bg_color(c, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_bg_opa(c, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_radius(c, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_border_width(c, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_border_color(c, lv_color_hex(0xDDE3EC), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_shadow_width(c, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_pad_all(c, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_clear_flag(c, LV_OBJ_FLAG_SCROLLABLE);
+
+        lv_obj_add_event_cb(c, ui_game_cell_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+
+        g_cell[i] = c;
+    }
+
+    /* ---------------- 标题 ---------------- */
+    {
+        lv_obj_t *title = lv_label_create(ui_game);
+
+        lv_label_set_text(title, "井字棋");
+        lv_obj_set_style_text_font(title, &ui_font_weather, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_text_color(title, lv_color_hex(0x1A1A1A), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_align(title, LV_ALIGN_CENTER, -162, -270);
+    }
+
+    /* ---------------- 右边：状态 + 4 个按钮 ---------------- */
+    g_status = lv_label_create(ui_game);
+    lv_obj_set_width(g_status, 260);
+    lv_label_set_long_mode(g_status, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_align(g_status, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(g_status, &ui_font_weather, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(g_status, lv_color_hex(0x1A1A1A), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    /* 按钮放在屏幕右半边：x 从 700 起，宽 260 */
+    {
+        lv_obj_t *b;
+
+        b = game_btn(ui_game, "人机对战", 700, 170, 260, 62, ui_game_mode_cb, G_MODE_AI);
+        (void)b;
+        game_btn(ui_game, "双人对战", 700, 245, 260, 62, ui_game_mode_cb, G_MODE_PVP);
+        game_btn(ui_game, "重新开始", 700, 320, 260, 62, ui_game_restart_cb, 0);
+        game_btn(ui_game, "返回聊天", 700, 395, 260, 62, ui_game_back_cb, 0);
+    }
+
+    /* 一进来就是"人机对战、X 先手、空盘" */
+    g_mode = G_MODE_AI;
+    game_reset();
 }

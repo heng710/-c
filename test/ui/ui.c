@@ -329,7 +329,7 @@ static void login_msg_show(const char *text, int is_ok)
         lv_obj_set_height(s_login_msg, LV_SIZE_CONTENT);
         lv_obj_set_align(s_login_msg, LV_ALIGN_CENTER);
         lv_obj_set_x(s_login_msg, 0);
-        lv_obj_set_y(s_login_msg, 132);
+        lv_obj_set_y(s_login_msg, 145);
         lv_obj_set_style_text_font(s_login_msg, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_obj_clear_flag(s_login_msg, LV_OBJ_FLAG_CLICKABLE);
     }
@@ -383,7 +383,7 @@ static void login_back_show(void)
     if(s_btn_back == NULL) {
         s_btn_back = lv_btn_create(ui_signnup);
         lv_obj_set_size(s_btn_back, 130, 46);
-        lv_obj_align(s_btn_back, LV_ALIGN_CENTER, 0, 132);
+        lv_obj_align(s_btn_back, LV_ALIGN_CENTER, 0, 105);
         lv_obj_set_style_bg_color(s_btn_back, lv_color_hex(0x8F9293), LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_obj_set_style_radius(s_btn_back, 8, LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_obj_add_flag(s_btn_back, LV_OBJ_FLAG_HIDDEN);
@@ -432,14 +432,16 @@ void ui_event_imglogo(lv_event_t * e)
 
         ret = net_register(user, pass, msg, sizeof(msg));
 
+        /* 先退回登录态（它内部会顺手把提示擦掉），再把结果提示重新盖上：
+         * 这样不管成功还是失败，下面那行字都留得住，用户看得见"注册成功"。 */
+        login_back_to_normal();
+
         /* 服务端回的 msg 是 "ok"/"exists"，界面换成人话 */
         if(ret == 0)       login_msg_show("REGISTER OK, NOW LOGIN", 1);
         else if(ret == -2) login_msg_show("NAME ALREADY USED", 0);
         else               login_msg_show(msg, 0);
+        lv_obj_move_foreground(s_login_msg);
         lv_refr_now(NULL);
-
-        /* 不管成没成，都退回登录态：账号密码还留着，改个名字就能重来 */
-        login_back_to_normal();
     }
 }
 
@@ -474,6 +476,14 @@ void ui_event_logo(lv_event_t * e)
         lv_refr_now(NULL);
 
         if(ret == 0) {
+            /* 登录成功：先判断是不是换了账号。
+             * 同一个账号再登 → 聊天历史保留；换成别的账号 → 历史全清，从干净的开始 */
+            chat_client_on_login(lv_textarea_get_text(ui_username));
+
+            /* 登录成功后主动问一次天气：服务器就是靠这条 "weather" 认出
+             * "这块是开发板"，从而不占用 laoli / xiaomei 的名字位。
+             * 不加这一下的话，得等你手动打开天气页服务器才认得出来。 */
+            weather_client_request();
             _ui_screen_change(&ui_home, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_home_screen_init);
         }
         /* 失败就留在登录页，让用户看提示、重新输入 */
@@ -509,6 +519,31 @@ void ui_event_zhuce(lv_event_t * e)
         _ui_flag_modify(ui_imglogo,  LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
     }
 }
+/* ===== 主页点 × → 退出账号、回登录页 =====
+ * 三件事：
+ *   1. 聊天那边全清（历史消息 / 陌生人名单 / fd 号），换账号后不能还看到上一个人的聊天
+ *   2. 网络层断开长连接并清掉登录名（不清的话重连还冒用旧账号）
+ *   3. 登录页复位：注册态退回登录态、两个输入框清空、键盘收起，登录面板滑上来
+ */
+void ui_logout_to_login(void)
+{
+    chat_client_logout();                 /* 清聊天历史 + 断掉连接标记 */
+
+    net_link_logout();                    /* 断开长连接 + 清登录名 */
+
+    login_back_to_normal();               /* 注册态若开着，先退回登录态 */
+    login_msg_hide();
+    lv_textarea_set_text(ui_username, "");
+    lv_textarea_set_text(ui_userpass, "");
+    _ui_flag_modify(ui_Keyboard1, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+
+    /* 面板滑到"登录态"的位置（和第一次上滑之后一样），大时钟收起 */
+    _ui_flag_modify(ui_times, LV_OBJ_FLAG_HIDDEN, _UI_MODIFY_FLAG_ADD);
+    zhce_Animation(ui_signnup, 0);
+
+    _ui_screen_change(&ui_signup, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_signup_screen_init);
+}
+
 void ui_event_Image19(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);

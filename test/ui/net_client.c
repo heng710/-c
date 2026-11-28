@@ -266,8 +266,18 @@ static int net_auth(const char *req_type, const char *user, const char *pwd,
                     char *err, size_t err_len)
 {
     char req[256];
+    char frame[512];
     char resp[512];
+    char expect[32];
+    int  fd;
     int  ok;
+    int  tries;
+
+    /* 一句话说明为什么这里要自己收发、不再用 net_request：
+     * 服务器 accept 之后会主动往这条连接补发"群聊历史 / 离线消息"，
+     * 这些行可能在 ack 前面先到。net_request 只读第一行，就会把一行
+     * "#4" 或者 "[laoli]|群|..." 当成应答，ok 抠不出来 → 报 BAD RESPONSE。
+     * 所以这里改成：读到含 "<type>_ack" 的那一行为止，中间的行直接跳过。 */
 
     /* 拼请求 JSON。
      * 这里没做字符转义：两个输入框都用 accepted_chars 限制成只能打字母数字，
@@ -277,11 +287,39 @@ static int net_auth(const char *req_type, const char *user, const char *pwd,
              "{\"type\":\"%s\",\"username\":\"%s\",\"password\":\"%s\"}",
              req_type, user, pwd);
 
-    if (net_request(req, resp, sizeof(resp), err, sizeof(err)) != 0)
-        return -1;                                 /* 连不上 / 没应答 */
+    snprintf(expect, sizeof(expect), "%s_ack", req_type);   /* login_ack / reg_ack */
+
+    fd = net_connect(err, err_len);
+    if (fd < 0) return -1;
+
+    snprintf(frame, sizeof(frame), "%s\n", req);
+    if (send_all(fd, frame, strlen(frame)) != 0)
+    {
+        if (err && err_len) snprintf(err, err_len, "SEND FAIL");
+        close(fd);
+        return -1;
+    }
+
+    resp[0] = '\0';
+
+    for (tries = 0; tries < 8; tries++)          /* 最多跳过 8 行服务器主动推的消息 */
+    {
+        int r = recv_line(fd, resp, sizeof(resp));
+
+        if (strstr(resp, expect) != NULL) break; /* 找到应答行，收工 */
+
+        resp[0] = '\0';
+        if (r != 0) break;                       /* 断线 / 超时，没有更多可读了 */
+    }
+
+    close(fd);
 
     ok = json_get_int(resp, "\"ok\"", -1);         /* 注意带引号，是找键名 */
-    if (ok != 0 && ok != 1) return -2;             /* 回了看不懂的东西 */
+    if (ok != 0 && ok != 1)
+    {
+        if (err && err_len) snprintf(err, err_len, "BAD RESPONSE");
+        return -2;                                 /* 回了看不懂的东西 */
+    }
 
     return ok;
 }
@@ -517,21 +555,24 @@ int net_link_open(const char *user, const char *pwd, char *msg, size_t msg_len)
      *       聊天那边就能直接拿到自己的 fd 号。
      * --------------------------------------------------------------------- */
     {
-        char saved[128] = "";
+        char saved[8][128];          /* 登录回包前面可能夹着好几行：离线消息 / 群聊 / #fd */
+        int  nsaved     = 0;
         int  tries      = 0;
         int  got        = 0;
+        int  i;
 
         resp[0] = '\0';
 
-        while (tries++ < 4)
+        while (tries++ < 12)                     /* 12 行以内总能读到 login_ack */
         {
             if (recv_line(fd, resp, sizeof(resp)) != 0) break;
 
             if (strstr(resp, "login_ack") != NULL) { got = 1; break; }
 
-            /* 不是登录回包：可能是 "#4"，留着给聊天用；空行直接不看 */
-            if (resp[0] != '\0')
-                snprintf(saved, sizeof(saved), "%s", resp);
+            /* 不是登录回包：可能是 "#4"，也可能是补发给我的离线消息，
+             * 全部先存着，登录成功后按顺序塞进消息队列，聊天那边就能看到 */
+            if (resp[0] != '\0' && nsaved < (int)(sizeof(saved) / sizeof(saved[0])))
+                snprintf(saved[nsaved++], sizeof(saved[0]), "%s", resp);
             resp[0] = '\0';
         }
 
@@ -549,8 +590,9 @@ int net_link_open(const char *user, const char *pwd, char *msg, size_t msg_len)
         g_link_qhead = g_link_qtail = 0;
         g_link_run = 1;
 
-        /* 刚才被跳过的那行（一般是 "#4"）补进队列，别丢了 */
-        if (saved[0] != '\0') link_push(saved);
+        /* 刚才被跳过的那几行（#fd / 离线消息 / 群聊）补进队列，别丢了 */
+        for (i = 0; i < nsaved; i++)
+            link_push(saved[i]);
     }
 
     ok = json_get_int(resp, "\"ok\"", -1);
@@ -674,5 +716,14 @@ void net_link_close(void)
         shutdown(fd, SHUT_RDWR);    /* 让阻塞在 recv 的线程立刻返回 */
         close(fd);
     }
+}
+
+/* 退出账号：断开长连接 + 把登录名清掉。
+ * 不清 g_link_user 的话，重连时还会冒用上一个账号（聊天里就串号了）。
+ * 主页点 × 走这一条，之后登录页输入新账号就是新账号。 */
+void net_link_logout(void)
+{
+    net_link_close();
+    g_link_user[0] = '\0';
 }
 
